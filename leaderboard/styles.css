@@ -1,0 +1,930 @@
+/* AlphaForge Evidence Explorer.
+ *
+ * The token block below is lifted from the SAISHO design system used by the
+ * prediction app (web/frontend/src/App.css) so the two read as one product:
+ * same typeface stack, same 4pt grid, same pill radius, same glass nav, same
+ * light/dark semantic palettes. Only the chart and table layers are new.
+ *
+ * Chart colours are the reserved status palette (good/warning/serious/critical)
+ * mapped onto the app's own Clinical Risk Score bands. On the light surface two of those
+ * steps sit below 3:1, so every band ships a text label and a count -- colour
+ * never carries the meaning alone.
+ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  color-scheme: light dark;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+          "Helvetica Neue", Inter, system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace;
+
+  --type-caption:  0.75rem;
+  --type-footnote: 0.8125rem;
+  --type-subhead:  0.9375rem;
+  --type-callout:  1rem;
+  --type-body:     1.0625rem;
+  --type-title3:   1.375rem;
+  --type-title2:   1.75rem;
+
+  --space-1: 0.25rem;  --space-2: 0.5rem;   --space-3: 0.75rem;
+  --space-4: 1rem;     --space-6: 1.5rem;   --space-8: 2rem;
+  --space-12: 3rem;
+
+  --radius-pill: 980px;
+  --radius-card: 18px;
+  --radius-control: 10px;
+  --page: 85rem;
+
+  --bg-primary:    #ffffff;
+  --bg-secondary:  #f5f5f7;
+  --bg-card:       #ffffff;
+  --bg-card-hover: #f5f5f7;
+  --border:        rgba(0, 0, 0, 0.12);
+  --text-primary:   #1d1d1f;
+  --text-secondary: #5c5c61;
+  --text-muted:     #6e6e73;
+
+  --accent-blue:  #0d6a7d;
+  --accent-hover: #0a5867;
+  --accent-on:    #ffffff;
+  --accent-green: #1a7f4b;
+  --accent-red:   #c0392b;
+
+  --glass-fill:   rgba(255, 255, 255, 0.72);
+  --glass-blur:   saturate(1.4) blur(24px);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --shadow-card:  0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+
+  --fill-subtle: rgba(0, 0, 0, 0.035);
+  --fill-strong: rgba(0, 0, 0, 0.07);
+  --inset:       #f5f5f7;
+
+  --tint-accent:       rgba(13, 106, 125, 0.10);
+  --tint-accent-border:rgba(13, 106, 125, 0.28);
+  --tint-green:        rgba(26, 127, 75, 0.10);
+  --tint-green-border: rgba(26, 127, 75, 0.28);
+  --tint-red:          rgba(192, 57, 43, 0.10);
+  --tint-red-border:   rgba(192, 57, 43, 0.30);
+  --tint-yellow:       rgba(138, 109, 0, 0.12);
+  --tint-yellow-border:rgba(138, 109, 0, 0.30);
+
+  /* two-series categorical slots, for the web on/off comparison */
+  --series-web-on:  #2a78d6;
+  --series-web-off: #eb6834;
+
+  /* trial outcomes: red failure, green success, grey ongoing */
+  --outcome-failure: #c0392b;
+  --outcome-success: #1a7f4b;
+  --outcome-ongoing: #9a9aa0;
+  --outcome-elsewhere: #0d6a7d;   /* marketed, but never filed with the FDA */
+  --outcome-undefined: #9a5b00;   /* trials ran, result not established */
+  --outcome-never: #c9c9ce;       /* no application, no trial */
+
+  /* map: recessive land, one accent for the measure */
+  --map-sea:      #f5f5f7;
+  --map-land:     #e3e3e7;
+  --map-land-on:  #d3dde0;
+  --map-stroke:   rgba(0, 0, 0, 0.10);
+  --map-dot:      #2a78d6;
+
+  /* chart surface + reserved status palette (fixed in both modes) */
+  --chart-surface: #ffffff;
+  --grid:          rgba(0, 0, 0, 0.08);
+  --axis-ink:      #6e6e73;
+  --risk-good:     #0ca30c;
+  --risk-warning:  #fab219;
+  --risk-serious:  #ec835a;
+  --risk-critical: #d03b3b;
+  --trend-ink:     #1d1d1f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary:    #000000;
+    --bg-secondary:  #1c1c1e;
+    --bg-card:       #1c1c1e;
+    --bg-card-hover: #2c2c2e;
+    --border:        rgba(255, 255, 255, 0.16);
+    --text-primary:   #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --text-muted:     #8e8e93;
+
+    --accent-blue:  #5ad4e6;
+    --accent-hover: #7fe0ee;
+    --accent-on:    #00222b;
+    --accent-green: #30d158;
+    --accent-red:   #ff453a;
+
+    --glass-fill:   rgba(28, 28, 30, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --shadow-card:  none;
+
+    --fill-subtle: rgba(255, 255, 255, 0.05);
+    --fill-strong: rgba(255, 255, 255, 0.09);
+    --inset:       rgba(0, 0, 0, 0.30);
+
+    --tint-accent:       rgba(90, 212, 230, 0.14);
+    --tint-accent-border:rgba(90, 212, 230, 0.32);
+    --tint-green:        rgba(48, 209, 88, 0.14);
+    --tint-green-border: rgba(48, 209, 88, 0.32);
+    --tint-red:          rgba(255, 69, 58, 0.14);
+    --tint-red-border:   rgba(255, 69, 58, 0.34);
+    --tint-yellow:       rgba(255, 214, 10, 0.14);
+    --tint-yellow-border:rgba(255, 214, 10, 0.32);
+
+    --series-web-on:  #3987e5;
+    --series-web-off: #d95926;
+
+    --outcome-failure: #ff453a;
+    --outcome-success: #30d158;
+    --outcome-ongoing: #8e8e93;
+    --outcome-elsewhere: #5ad4e6;
+    --outcome-undefined: #ff9f0a;
+    --outcome-never: #48484c;
+
+    --map-sea:      #141416;
+    --map-land:     #2c2c2e;
+    --map-land-on:  #33403f;
+    --map-stroke:   rgba(255, 255, 255, 0.12);
+    --map-dot:      #3987e5;
+
+    --chart-surface: #1c1c1e;
+    --grid:          rgba(255, 255, 255, 0.10);
+    --axis-ink:      #8e8e93;
+    --trend-ink:     #f5f5f7;
+  }
+}
+
+body {
+  font-family: var(--font);
+  font-size: var(--type-body);
+  line-height: 1.5;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--accent-blue); color: var(--accent-on); }
+:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 3px; border-radius: 4px; }
+
+/* ------------------------------------------------------------------ header */
+.header-bar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-border);
+}
+.header-bar__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-4); min-height: 52px;
+  max-width: var(--page); margin-inline: auto; padding-inline: var(--space-6);
+}
+.saisho-logo { height: 22px; width: auto; display: block; color: var(--text-primary); }
+.header-bar__meta {
+  font-size: var(--type-caption); color: var(--text-muted);
+  font-variant-numeric: tabular-nums; text-align: right;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .header-bar { background: var(--bg-primary); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+.page-head { text-align: center; padding: var(--space-8) var(--space-6) var(--space-4); }
+.page-head h1 {
+  font-size: clamp(var(--type-title2), 3.6vw, 2.5rem);
+  font-weight: 600; line-height: 1.08; letter-spacing: -0.028em; text-wrap: balance;
+}
+.page-head p {
+  color: var(--text-secondary); font-size: var(--type-callout);
+  max-width: 46rem; margin: var(--space-3) auto 0;
+}
+
+.container { max-width: var(--page); margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-12); }
+
+/* ------------------------------------------------------------------- cards */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-card); padding: var(--space-6);
+  margin-bottom: var(--space-6); box-shadow: var(--shadow-card);
+}
+.section-title {
+  font-size: var(--type-caption); font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-secondary); margin-bottom: var(--space-3);
+}
+
+/* -------------------------------------------------------------- search form */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.form-group { display: flex; flex-direction: column; }
+.form-group.full-width { grid-column: 1 / -1; }
+.form-group label {
+  font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-2);
+}
+.form-group input {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: var(--radius-control); padding: 10px 14px;
+  color: var(--text-primary); font-family: var(--mono); font-size: 0.88rem;
+  outline: none; transition: border-color 0.2s; width: 100%;
+}
+.form-group input::placeholder { color: var(--text-muted); }
+.form-group input:focus { border-color: var(--accent-blue); }
+
+.form-actions {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-4); margin-top: var(--space-4); flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 44px; padding: 0 var(--space-6); border: 0;
+  border-radius: var(--radius-pill); background: var(--accent-blue); color: var(--accent-on);
+  font: inherit; font-size: var(--type-subhead); font-weight: 500;
+  white-space: nowrap; cursor: pointer; transition: background-color 0.2s, opacity 0.2s;
+}
+.btn:hover:not(:disabled) { background: var(--accent-hover); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn--secondary {
+  background: transparent; color: var(--text-primary);
+  border: 1px solid var(--border); min-height: 38px; font-size: var(--type-footnote);
+}
+.btn--secondary:hover:not(:disabled) { background: var(--bg-card-hover); }
+
+.field-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-2);
+}
+.field-head label { margin-bottom: 0; }
+.segmented--sm button { padding: 3px 10px; font-size: var(--type-caption); }
+
+.smiles-note {
+  margin-top: var(--space-2); font-size: var(--type-caption);
+  display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap;
+}
+.smiles-note code {
+  font-family: var(--mono); font-size: 0.7rem;
+  background: var(--fill-subtle); border-radius: 4px; padding: 1px 5px;
+  overflow-wrap: anywhere;
+}
+.smiles-note--ok  { color: var(--text-secondary); }
+.smiles-note--bad { color: var(--accent-red); }
+
+.control-label {
+  font-size: var(--type-caption); font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px;
+}
+
+.segmented {
+  display: inline-flex; padding: 2px; gap: 2px;
+  background: var(--inset); border-radius: var(--radius-pill); border: 1px solid var(--border);
+}
+.segmented button {
+  border: 0; background: transparent; color: var(--text-secondary);
+  font: inherit; font-size: var(--type-footnote); font-weight: 500;
+  padding: 6px 14px; border-radius: var(--radius-pill); cursor: pointer;
+}
+.segmented button[aria-pressed="true"] { background: var(--bg-card); color: var(--text-primary); box-shadow: var(--shadow-card); }
+
+/* -------------------------------------------------------------- stat tiles */
+.stat-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-4); margin-bottom: var(--space-6);
+}
+.stat-tile {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-card); padding: var(--space-4) var(--space-6);
+}
+.stat-tile .label {
+  font-size: var(--type-caption); font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-secondary); margin-bottom: var(--space-1);
+}
+.stat-tile .value {
+  font-size: 1.9rem; font-weight: 700; letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.stat-tile .sub { font-size: var(--type-caption); color: var(--text-muted); margin-top: 2px; }
+
+/* ------------------------------------------------------------------ charts */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+@media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+
+.chart-card { background: var(--bg-card); border: 1px solid var(--border);
+              border-radius: var(--radius-card); padding: var(--space-6); box-shadow: var(--shadow-card); }
+.chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.chart-title { font-size: var(--type-subhead); font-weight: 600; }
+.chart-sub { font-size: var(--type-caption); color: var(--text-muted); }
+.chart-body { margin-top: var(--space-4); position: relative; }
+.chart-body svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: var(--type-caption); color: var(--text-secondary); }
+.legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+.tooltip {
+  position: absolute; pointer-events: none; z-index: 20;
+  background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3); font-size: var(--type-caption);
+  color: var(--text-primary); box-shadow: var(--shadow-card); white-space: nowrap;
+  opacity: 0; transition: opacity 0.12s;
+}
+.tooltip.on { opacity: 1; }
+.tooltip b { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------- table */
+.table-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-4);
+}
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg-card); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--type-footnote); }
+thead th {
+  position: sticky; top: 0; z-index: 2; background: var(--bg-secondary);
+  text-align: left; font-weight: 600; font-size: var(--type-caption);
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary);
+  padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.th-qual {
+  display: block; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.06em;
+  color: var(--text-muted); text-transform: uppercase; line-height: 1.3;
+}
+.th-qual--ok { color: var(--accent-green); }
+.th-label, .th-arrow { display: inline; }
+
+thead th.sortable { cursor: pointer; user-select: none; }
+thead th.sortable:hover { color: var(--text-primary); }
+tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--bg-card-hover); }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+td.mono { font-family: var(--mono); font-size: 0.78rem; }
+.truncate { display: block; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.truncate--wide { max-width: 30ch; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 10px; border-radius: var(--radius-pill);
+  font-size: var(--type-caption); font-weight: 600; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.pill--ok    { background: var(--tint-green); border-color: var(--tint-green-border); color: var(--accent-green); }
+.pill--bad   { background: var(--tint-red); border-color: var(--tint-red-border); color: var(--accent-red); }
+.pill--warn  { background: var(--tint-yellow); border-color: var(--tint-yellow-border); color: var(--text-primary); }
+.pill--muted { background: var(--fill-subtle); border-color: var(--border); color: var(--text-muted); }
+.pill--live  { background: var(--tint-accent); border-color: var(--tint-accent-border); color: var(--accent-blue); }
+
+.ref-list { margin: var(--space-2) 0 0 var(--space-4); font-size: var(--type-footnote); }
+.ref-list li { margin-bottom: 4px; overflow-wrap: anywhere; }
+.ref-list a { color: var(--accent-blue); }
+
+.risk-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; margin-right: 6px; }
+
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-4); flex-wrap: wrap; }
+.pagination .info { font-size: var(--type-footnote); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.pagination .controls { display: flex; gap: var(--space-2); }
+
+.empty, .loading-note {
+  text-align: center; padding: var(--space-12) var(--space-6);
+  color: var(--text-muted); font-size: var(--type-subhead);
+}
+.banner {
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-control);
+  font-size: var(--type-footnote); margin-bottom: var(--space-4);
+}
+.banner--error { background: var(--tint-red); border: 1px solid var(--tint-red-border); color: var(--accent-red); }
+.banner--info  { background: var(--tint-accent); border: 1px solid var(--tint-accent-border); color: var(--text-primary); }
+.banner--ok    { background: var(--tint-green); border: 1px solid var(--tint-green-border); color: var(--text-primary); }
+
+/* -------------------------------------------------------------- leaderboard */
+.lb-filters {
+  display: flex; align-items: center; gap: var(--space-4);
+  flex-wrap: wrap; margin-bottom: var(--space-6);
+}
+.lb-filters .chart-sub { margin-left: auto; }
+.lb-count-pick { display: inline-flex; align-items: center; }
+.lb-phase-group { display: inline-flex; align-items: center; }
+.segmented--disabled { opacity: 0.42; }
+.segmented--disabled button { cursor: not-allowed; }
+
+.lb-table tbody tr { cursor: default; }
+#ro-body tr { cursor: pointer; }
+.lb-table td { vertical-align: middle; }
+
+/* Rank reads first: heavy, tabular, and the widest thing in its column. */
+.lb-rank {
+  font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--text-primary); text-align: right; padding-right: var(--space-4);
+}
+.lb-table tbody tr:nth-child(-n+3) .lb-rank { color: var(--accent-blue); }
+
+.lb-sponsor-name {
+  display: block; font-size: var(--type-footnote); color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28ch;
+}
+.lb-drug { font-weight: 600; color: var(--text-primary); }
+
+.lb-score { display: flex; align-items: center; gap: var(--space-3); }
+.lb-score-num {
+  font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--type-subhead);
+  min-width: 3.2em; text-align: right;
+}
+.lb-elo { min-width: 3.6em; }
+.lb-bar {
+  flex: 1; height: 6px; border-radius: var(--radius-pill);
+  background: var(--fill-subtle); overflow: hidden; min-width: 60px;
+}
+.lb-bar-fill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--accent-blue); }
+
+/* ---------------------------------------------------------- leaderboard board
+   Every colour below is an existing token: --accent-blue (the teal), the grey
+   scale, and --tint-accent. Nothing new is introduced. */
+
+.lb-controls {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); margin-bottom: var(--space-3);
+}
+.lb-controls__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-left: auto; }
+
+/* The count rides inside the toggle, dimmer than the label, because it is the
+   size of the set rather than part of its name. */
+.seg-n { opacity: 0.55; font-variant-numeric: tabular-nums; margin-left: 0.35em; }
+
+/* The label lives inside the control ("Phase: All"), so there is no separate
+   caption to keep in step with it. */
+.lb-select {
+  appearance: auto; font: inherit; font-size: 0.78rem; color: var(--text-primary);
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: var(--radius-pill); padding: 4px var(--space-3); max-width: 100%;
+}
+
+.lb-caption {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3);
+  font-size: 0.72rem; color: var(--text-muted); margin-bottom: var(--space-3);
+}
+
+.lb-infoline {
+  font-size: 0.78rem; color: var(--text-secondary); margin-top: var(--space-3);
+}
+.lb-infolink { color: var(--accent-blue); text-decoration: none; white-space: nowrap; }
+.lb-infolink svg { vertical-align: -2px; margin-right: 4px; }
+.lb-infolink:hover { text-decoration: underline; }
+.lb-disclaimer-line {
+  font-size: 0.72rem; font-style: italic; color: var(--text-muted);
+  margin-top: var(--space-2);
+}
+.lb-disclaimer-line a { color: var(--accent-blue); font-style: normal; text-decoration: none; }
+.lb-disclaimer-line a:hover { text-decoration: underline; }
+
+.lb-more-wrap { display: flex; justify-content: center; margin-top: var(--space-6); }
+.lb-more {
+  font: inherit; font-size: 0.8rem; color: var(--accent-blue); cursor: pointer;
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: var(--radius-pill); padding: 6px var(--space-6);
+}
+.lb-more:hover { background: var(--bg-card-hover); }
+
+/* Three groups stack below the table -- the board, how to read it, the legal
+   notes -- and each is a separate thing to read. The HIG asks for that to show:
+   "Group related items to clearly express related information or functions...
+   you might use negative space, container shapes, or separator lines"
+   (layout.md > Best practices). So the space BETWEEN groups (48px) is twice the
+   space between a rule and the text under it (24px), which is in turn larger
+   than the 8px holding a heading to its own paragraph. Read down the page, the
+   gaps get smaller as the relationship gets closer.
+
+   NOTE: --space-5 and --space-7 do not exist. The scale is 1, 2, 3, 4, 6, 8, 12.
+   An earlier version used both here and in .lb-footer; an undefined custom
+   property resolves to nothing, so every one of these gaps computed to 0 and
+   the legend sat flush against the button above it and the footer below it. */
+.lb-legend {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6);
+  margin-top: var(--space-12); padding-top: var(--space-6);
+  border-top: 1px solid var(--border); scroll-margin-top: 72px;
+}
+.lb-legend h3 {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-primary); margin-bottom: var(--space-2);
+}
+.lb-legend > div { scroll-margin-top: 72px; }
+.lb-legend p { font-size: 0.76rem; color: var(--text-secondary); line-height: 1.5; }
+
+.lb-footer {
+  display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-8);
+  margin: var(--space-12) 0;
+  padding-top: var(--space-6); border-top: 1px solid var(--border);
+}
+.lb-footer p { font-size: 0.72rem; color: var(--text-muted); line-height: 1.6; }
+.lb-footer b { color: var(--text-secondary); }
+.lb-footer a { color: var(--accent-blue); text-decoration: none; }
+.lb-footer a:hover { text-decoration: underline; }
+.lb-footer > div { scroll-margin-top: 72px; }
+
+.lb-th-note {
+  font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-muted);
+}
+
+.lb-table--board td { vertical-align: top; padding-top: var(--space-3); padding-bottom: var(--space-3); }
+.lb-table--board .lb-rank { vertical-align: middle; }
+
+.lb-rank-num {
+  font-size: 1.5rem; font-weight: 650; color: var(--accent-blue);
+  font-variant-numeric: tabular-nums; line-height: 1.05;
+}
+.lb-rank-of { font-size: 0.66rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+/* Said once per row rather than as a band over a run: a shared rank is a fact
+   about a program, and a filter can hide the programs it is shared with. */
+.lb-shared {
+  display: inline-block; margin-top: 3px; font-size: 0.6rem; letter-spacing: 0.04em;
+  padding: 0 6px; border-radius: var(--radius-pill);
+  background: var(--bg-secondary); color: var(--text-muted);
+}
+/* Rank movement. Up and down carry the status colours the rest of the app uses;
+   "new" is muted, because no previous board is not the same as no change. */
+.lb-delta { font-size: 0.68rem; font-variant-numeric: tabular-nums; }
+.lb-delta--up   { color: var(--accent-green); }
+.lb-delta--down { color: var(--accent-red); }
+.lb-delta--flat, .lb-delta--none { color: var(--text-muted); }
+
+.lb-line1 { font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+.lb-line1--plain { font-weight: 500; }
+.lb-line2 { font-size: 0.72rem; color: var(--text-muted); line-height: 1.35; margin-top: 2px; }
+.lb-line2 b { color: var(--text-secondary); font-weight: 600; }
+/* The mechanism label is shown exactly as the program states it -- not
+   shortened, not ellipsised. It WRAPS rather than holding one line: 19 of the
+   24 Target labels are a paragraph, and forcing one line pushed the table to
+   2270px and five of the seven columns off-screen. Every character is still
+   there; only the line breaks are the browser's. */
+.lb-mech { white-space: normal; }
+.lb-oneline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-soon { color: var(--accent-blue); font-weight: 600; }
+
+/* An expected date that has passed while the trial is still running. Amber-ish
+   via the existing red token at reduced weight -- it is a flag, not a failure. */
+.lb-overdue { color: var(--text-secondary); }
+
+.lb-ticker {
+  display: inline-block; font-size: 0.62rem; letter-spacing: 0.02em;
+  padding: 0 5px; border: 1px solid var(--border); border-radius: 4px;
+  color: var(--text-secondary); vertical-align: 1px;
+}
+
+.lb-chip {
+  display: inline-block; font-size: 0.68rem; line-height: 1.6;
+  padding: 0 var(--space-2); border-radius: var(--radius-pill); white-space: nowrap;
+}
+.lb-chip--phase { background: var(--bg-secondary); color: var(--text-secondary); }
+
+.lb-rating { font-size: 1rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.lb-sigma { font-size: 0.7rem; color: var(--text-muted); margin-left: 4px; white-space: nowrap; }
+
+/* The interval chart. One axis shared by every row: a hairline rule, a baseline
+   marker at 1000, a pale teal band for the 95% interval and a solid dot at the
+   rating. The band is what carries the message -- where two rows' bands
+   overlap, the ranking between them is not real. */
+.lb-axis { position: relative; height: 18px; margin-top: 2px; }
+.lb-axis-rule {
+  position: absolute; left: 0; right: 0; top: 50%;
+  height: 1px; background: var(--border);
+}
+.lb-axis-base {
+  position: absolute; top: 2px; bottom: 2px; width: 1px;
+  background: var(--border); transform: translateX(-0.5px);
+}
+.lb-axis-ci {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  height: 5px; border-radius: var(--radius-pill);
+  background: var(--accent-blue); opacity: 0.3;
+}
+.lb-axis-dot {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent-blue);
+}
+.lb-axis-head {
+  position: relative; height: 13px; margin-top: 4px;
+  font-size: 0.6rem; font-weight: 400; letter-spacing: 0; text-transform: none;
+  color: var(--text-muted);
+}
+.lb-axis-tick { position: absolute; white-space: nowrap; }
+.lb-axis-tick--mid { transform: translateX(-50%); }
+.lb-axis-tick--end { transform: translateX(-100%); }
+
+/* ------------------------------------------------------- mockup v5 layout
+   The board as drawn in the v5 mockup: a heavier title, the opinion notice as
+   its own panel, square-cornered controls, and a roomier table. These come
+   after the rules they restyle (same specificity, so order decides) and before
+   the narrow-screen block, which must stay last. */
+
+/* The header scrolls away with the page: held sticky, the title slid under its
+   glass and read as clipped as soon as the page moved. */
+.header-bar { position: static; }
+
+
+.page-head { padding: var(--space-12) var(--space-6) var(--space-6); }
+.page-head h1 {
+  font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.035em;
+}
+.page-head p {
+  font-size: clamp(var(--type-body), 1.6vw, 1.25rem); line-height: 1.45;
+  max-width: 56rem; margin-top: var(--space-4);
+}
+
+/* The model's inputs sit in the intro itself, in the page's primary ink: the
+   headline claim is only as strong as what the model reads, so the two are
+   never more than a line apart. */
+.page-head .lb-lede { color: var(--text-primary); }
+.page-head .lb-inputs {
+  color: var(--text-muted); font-size: var(--type-subhead); font-weight: 400;
+  margin-top: var(--space-3);
+}
+
+.page-head .lb-howlink { margin-top: var(--space-4); font-size: var(--type-subhead); }
+.lb-howlink a { color: var(--accent-blue); text-decoration: none; font-weight: 500; }
+.lb-howlink a:hover { text-decoration: underline; }
+.page-head .lb-howlink {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+/* The ask. Two offers side by side, right after the board, where a reader who
+   has just found a program they care about is deciding what to do next. */
+.lb-cta {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);
+  margin-top: var(--space-8); scroll-margin-top: 24px;
+}
+.lb-cta__card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+  padding: var(--space-6);
+}
+.lb-cta__card h2 { font-size: var(--type-title3); font-weight: 700; letter-spacing: -0.01em; }
+.lb-cta__card p { font-size: var(--type-subhead); color: var(--text-secondary); line-height: 1.5; flex: 1; }
+.lb-cta__btn {
+  display: inline-flex; align-items: center; min-height: 40px; margin-top: var(--space-2);
+  padding: 0 var(--space-6); border-radius: var(--radius-pill);
+  background: var(--accent-blue); color: var(--accent-on) !important;
+  font-size: var(--type-subhead); font-weight: 600; text-decoration: none !important;
+}
+.lb-cta__btn:hover { background: var(--accent-hover); }
+.lb-cta__btn--quiet {
+  background: transparent; color: var(--text-primary) !important; border: 1px solid var(--border);
+}
+.lb-cta__btn--quiet:hover { background: var(--bg-card-hover); }
+.lb-cta__note {
+  grid-column: 1 / -1; font-size: var(--type-caption); color: var(--text-muted);
+}
+@media (max-width: 760px) { .lb-cta { grid-template-columns: 1fr; } }
+
+.lb-info { font-weight: 400; color: var(--text-muted); cursor: help; }
+
+/* One line, not a panel: the longer disclosures live in the footer, below the
+   board, so the first thing under the intro is the product. */
+.lb-notice {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: var(--space-2) var(--space-4); margin-bottom: var(--space-6);
+}
+.lb-notice p { font-size: var(--type-footnote); color: var(--text-secondary); line-height: 1.55; }
+.lb-notice b { color: var(--text-primary); font-weight: 600; }
+.lb-notice__links { display: flex; gap: var(--space-4); white-space: nowrap; }
+.lb-notice__links a, .lb-legend a, .lb-caption a {
+  color: var(--accent-blue); font-size: var(--type-footnote); text-underline-offset: 2px;
+}
+
+.lb-controls { margin-bottom: var(--space-4); }
+.lb-controls .segmented { border-radius: 12px; padding: var(--space-1); gap: var(--space-1); }
+.lb-controls .segmented button {
+  border-radius: 8px; padding: var(--space-2) var(--space-4); font-size: var(--type-subhead);
+}
+.lb-controls .segmented button[aria-pressed="true"] { background: var(--fill-strong); box-shadow: none; }
+#view-seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-primary); }
+.lb-select {
+  font-size: var(--type-footnote); font-weight: 500;
+  background: var(--bg-card); border-radius: 8px; padding: var(--space-2) var(--space-3);
+  min-height: 44px;
+}
+
+.lb-caption { display: block; font-size: var(--type-footnote); margin-bottom: var(--space-4); }
+.lb-caption p + p { margin-top: var(--space-1); }
+#caption-left { color: var(--text-secondary); }
+#caption-left b { color: var(--text-primary); }
+
+.lb-table--board thead th {
+  background: var(--bg-card); padding: var(--space-4) var(--space-4);
+  letter-spacing: 0.08em; vertical-align: bottom;
+}
+.lb-table--board td { padding: var(--space-4); vertical-align: middle; }
+.lb-th-right, .lb-rating-cell { text-align: right; }
+/* Fixed layout so the header widths are the widths: under auto layout the
+   one-line sponsor names pushed their column wider and took the room from
+   Indication · Drug. The minimum keeps a phone scrolling the table sideways
+   instead of squeezing that column to nothing. */
+.lb-table--board { table-layout: fixed; min-width: 1100px; }
+.lb-table--board .lb-sponsor { white-space: normal; }
+.table-wrap { border-radius: 12px; }
+
+.lb-rank-line { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.lb-rank-num { font-size: 2rem; font-weight: 700; line-height: 1; }
+.lb-rank-of { font-size: var(--type-subhead); color: var(--text-secondary); }
+.lb-shared { border: 1px solid var(--border); margin-top: var(--space-2); }
+
+.lb-line1 { font-size: var(--type-body); font-weight: 700; }
+.lb-line1--plain { font-size: var(--type-callout); font-weight: 500; }
+.lb-line1.lb-drugname { font-size: var(--type-callout); font-weight: 700; }
+.lb-indication { font-size: var(--type-footnote); color: var(--text-secondary); line-height: 1.4; margin-top: 2px; }
+.lb-line2 { font-size: var(--type-caption); line-height: 1.45; }
+.lb-nct { font-size: var(--type-footnote); text-decoration: underline; text-underline-offset: 2px; }
+.lb-ids { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+
+.lb-chip--phase {
+  background: var(--fill-strong); color: var(--text-primary); font-weight: 700;
+  font-size: var(--type-caption); border-radius: 6px; padding: 2px var(--space-2);
+}
+
+.lb-chip--approved { background: var(--tint-green); color: var(--accent-green); }
+.lb-chip--failed   { background: var(--tint-red);   color: var(--accent-red); }
+.lb-chip--discontinued { background: var(--tint-red); color: var(--accent-red); }
+
+.lb-rating { font-size: 1.2rem; font-weight: 700; }
+.lb-axis-tick--base { color: var(--text-primary); font-weight: 600; }
+.lb-axis-head { font-size: var(--type-caption); }
+.lb-axis-base { background: var(--text-muted); }
+/* The interval is drawn as a whisker with end caps, not a pale band. At this
+   axis a +/-10 interval is about 13px wide, and the old 30%-opacity band sat
+   almost entirely under a 10px dot, so only the dot showed. */
+.lb-axis-ci {
+  height: 11px; border-radius: 0; opacity: 0.8;
+  background: linear-gradient(var(--accent-blue), var(--accent-blue)) center / 100% 2px no-repeat;
+  border-inline: 2px solid var(--accent-blue);
+}
+.lb-axis-dot { width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--bg-card); }
+
+.lb-more {
+  display: block; width: 100%; border: 0; border-top: 1px solid var(--border); border-radius: 0;
+  background: transparent; color: var(--text-primary); font-size: var(--type-subhead);
+  font-weight: 500; padding: var(--space-4);
+}
+.lb-more:hover { background: var(--bg-card-hover); }
+
+/* The bottom of the page is two quiet blocks rather than seven run-in
+   paragraphs: a short guide to the columns, then one footnote-sized
+   disclaimer. Everything the reader needs before reading the board is
+   already in the notice panel at the top, so nothing here competes with it. */
+.lb-guide { margin-top: var(--space-12); scroll-margin-top: 24px; }
+.lb-guide__title {
+  font-size: var(--type-caption); font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-4);
+}
+.lb-legend {
+  margin-top: 0; padding-top: 0; border-top: 0; gap: var(--space-6) var(--space-8);
+  grid-template-columns: repeat(5, 1fr);
+}
+.lb-legend h3 {
+  font-size: var(--type-footnote); font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--text-primary); margin-bottom: var(--space-1);
+}
+.lb-legend p { font-size: var(--type-footnote); line-height: 1.55; color: var(--text-muted); }
+
+.lb-footer {
+  display: block; max-width: 52rem; margin: var(--space-12) 0 var(--space-8);
+  padding-top: var(--space-6); border-top: 1px solid var(--border);
+}
+.lb-footer p { font-size: var(--type-caption); line-height: 1.6; color: var(--text-muted); }
+.lb-footer p + p { margin-top: var(--space-2); }
+
+@media (max-width: 760px) {
+}
+
+/* Narrow screens. These must come after every rule above: same specificity,
+   so source order is what decides. An earlier version sat above them and was
+   silently overridden -- the legend stayed four columns on a phone. */
+@media (max-width: 760px) {
+  .lb-legend { grid-template-columns: 1fr 1fr; }
+  .lb-footer { grid-template-columns: 1fr; }
+  .lb-controls__end { margin-left: 0; width: 100%; }
+  .lb-select { flex: 1 1 auto; }
+  /* The type tabs are one inline-flex pill and do not wrap, so on a phone they
+     ran 44px past the viewport and gave the whole page a horizontal scrollbar.
+     They scroll inside themselves instead. */
+  .lb-controls .segmented {
+    max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  }
+  .lb-controls .segmented::-webkit-scrollbar { display: none; }
+  .lb-controls .segmented button { white-space: nowrap; }
+}
+@media (max-width: 460px) {
+  .lb-legend { grid-template-columns: 1fr; }
+}
+
+/* A trial the archive cannot rate. Recessive, not struck through: it is an
+   unknown rating, not a bad one, and the row still carries real information. */
+.lb-unrated td { color: var(--text-secondary); background: var(--tint-muted, transparent); }
+.lb-unrated .lb-drug { font-weight: 500; }
+
+.lb-nct { font-size: 0.72rem; color: var(--accent-blue); text-decoration: none; }
+.lb-nct:hover { text-decoration: underline; }
+
+/* ------------------------------------------------------------------ drawer */
+.drawer-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 200;
+  display: flex; justify-content: flex-end;
+}
+.drawer {
+  width: min(680px, 100%); height: 100%; overflow-y: auto;
+  background: var(--bg-primary); border-left: 1px solid var(--border);
+  padding: var(--space-6);
+  padding-top: calc(var(--space-6) + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+}
+.drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
+.drawer h2 { font-size: var(--type-title3); font-weight: 600; letter-spacing: -0.02em; }
+.kv { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: var(--space-2) var(--space-4); font-size: var(--type-footnote); }
+.kv dt { color: var(--text-secondary); font-weight: 500; }
+.kv dd { color: var(--text-primary); overflow-wrap: anywhere; }
+/* The self-verification panel leads the drawer: it is the reason the archive
+   is worth anything, so it gets the accent tint rather than being a footnote. */
+.howto {
+  background: var(--tint-accent);
+  border: 1px solid var(--tint-accent-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.howto-title {
+  font-size: var(--type-subhead); font-weight: 600; color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+.howto-lead {
+  font-size: var(--type-footnote); color: var(--text-secondary);
+  margin-bottom: var(--space-3); line-height: 1.5;
+}
+.howto-files { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.howto-files .btn { font-family: var(--mono); font-size: 0.75rem; }
+.howto-foot {
+  display: flex; align-items: center; gap: var(--space-3);
+  flex-wrap: wrap; margin-top: var(--space-3);
+}
+.howto-foot .chart-sub { flex: 1 1 16rem; line-height: 1.45; }
+.howto code {
+  font-family: var(--mono); font-size: 0.72rem;
+  background: var(--fill-subtle); border-radius: 4px; padding: 1px 4px;
+}
+.code-block {
+  font-family: var(--mono); font-size: 0.72rem; line-height: 1.6;
+  background: var(--inset); border: 1px solid var(--border);
+  border-radius: var(--radius-control); padding: var(--space-3);
+  white-space: pre; overflow-x: auto; color: var(--text-primary);
+}
+
+.manifest {
+  font-family: var(--mono); font-size: 0.72rem; line-height: 1.55;
+  background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius-control);
+  padding: var(--space-4); white-space: pre-wrap; overflow-wrap: anywhere;
+  max-height: 22rem; overflow-y: auto; margin-top: var(--space-2);
+}
+.close-btn {
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary);
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; line-height: 1; flex: none;
+}
+.close-btn:hover { background: var(--bg-card-hover); }
+
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--fill-strong); border-top-color: var(--accent-blue);
+  animation: spin 0.7s linear infinite; display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+@media (max-width: 720px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .container { padding-inline: var(--space-4); }
+  .header-bar__inner { padding-inline: var(--space-4); }
+}
+
+/* Auxiliary context in the record drawer. Long free text, so it wraps and scrolls
+   rather than stretching the drawer; pre-wrap keeps the submitted line breaks. */
+.aux-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 14rem;
+  overflow-y: auto;
+  font-size: var(--text-sm, 0.8125rem);
+  line-height: 1.5;
+}
+
+/* Watchlist forms: inline rows under the readout and news lists, stacked in the
+   add-trial drawer. Kept narrow so they read as part of the record, not a page. */
+.wl-form { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.wl-form input, .wl-form select { flex: 1 1 9rem; min-width: 7rem; }
+.wl-form--stack { flex-direction: column; }
+.wl-form--stack label { display: flex; flex-direction: column; gap: 4px;
+                        font-size: var(--text-sm, 0.8125rem); }
+
+/* One recorded readout: a read view that flips to an edit form in place. */
+.wl-outcome { padding: var(--space-2) 0; border-bottom: 1px solid var(--rule, rgba(128,128,128,.18)); }
+.wl-outcome:last-of-type { border-bottom: 0; }
+.wl-outcome__view { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.btn--sm { padding: 2px 8px; font-size: var(--text-sm, 0.8125rem); }

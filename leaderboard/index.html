@@ -1,50 +1,178 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redirecting | SAISHO</title>
-    <meta name="robots" content="noindex">
-    <!--
-      GitHub Pages serves static files only, so it cannot issue a server-side
-      301. This page redirects client-side: location.replace() fires first (it
-      leaves no entry in the back-button history), with a meta refresh as the
-      fallback when JavaScript is unavailable, and a manual link if both are
-      blocked. Most people never see this page.
-    -->
-    <meta http-equiv="refresh" content="0; url=http://34.169.179.175:4006/">
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="../index.css">
-    <style>
-        body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: var(--space-8);
-            text-align: center;
-        }
-        .redirect {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: var(--space-6);
-        }
-        .redirect__logo { height: 24px; width: auto; }
-        .redirect p { margin: 0; color: var(--label-secondary); }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Drug Development Leaderboard — SAISHO</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="redirect">
-        <picture>
-            <source srcset="../assets/SAISHO-logo.svg" media="(prefers-color-scheme: dark)">
-            <img class="redirect__logo" src="../assets/SAISHO-logo-light.svg" alt="SAISHO">
-        </picture>
-        <p>Taking you to the AlphaForge leaderboard.</p>
-        <a class="btn btn--primary" href="http://34.169.179.175:4006/">Continue</a>
+  <header class="header-bar">
+    <div class="header-bar__inner">
+      <a href="/" style="display:flex;align-items:center;text-decoration:none">
+        <img src="SAISHO-logo.svg?v=2" alt="SAISHO" class="saisho-logo">
+      </a>
     </div>
-    <script>
-        location.replace('http://34.169.179.175:4006/');
-    </script>
+  </header>
+
+  <div class="page-head">
+    <h1>Drug Development Leaderboard</h1>
+    <p class="lb-lede">
+      How SAISHO’s model ranks drug programs on their path to approval. Explore the rankings, and
+      follow how the predictions perform as outcomes unfold.
+    </p>
+    <p class="lb-inputs">
+      Programs are ranked against one another using only molecular structure, biological target
+      and indication. In testing, SAISHO’s platform scored 0.90 AUROC on 392 past programs and
+      0.86 on 83 programs scored before their outcomes were known. Past performance does not
+      guarantee future results. A rating shows how a program compares with the rest of the
+      board, not its probability of approval.
+    </p>
+    <!-- Static figures: update them when the model is re-scored. Retrospective:
+         392 programs, supplied by SAISHO. Prospective: the post-freeze set (83
+         programs scored after the model was frozen, outcomes 2025-2026; 0.85
+         without the six approvals scored at the floor, risk 1). -->
+
+    <p class="lb-howlink">
+      <a class="lb-cta__btn" href="#work-with-us">Benchmark your compound</a>
+    </p>
+  </div>
+
+  <main class="container">
+    <section class="lb-notice" aria-label="Disclaimer">
+      <p><b>SAISHO opinion, not investment, medical or regulatory advice.</b> Rankings are
+         predictions, not guarantees of any outcome.</p>
+      <nav class="lb-notice__links">
+        <a href="#how-to-read">How rankings work</a>
+        <a href="#full-disclaimer">Disclosures</a>
+      </nav>
+    </section>
+
+    <div class="lb-controls">
+      <div class="segmented" id="view-seg" role="group" aria-label="Call status">
+        <button type="button" data-view="all" aria-pressed="true">All <span class="seg-n" id="n-all"></span></button>
+        <button type="button" data-view="upcoming" aria-pressed="false">Pending <span class="seg-n" id="n-upcoming"></span></button>
+        <button type="button" data-view="result" aria-pressed="false">Resolved <span class="seg-n" id="n-result"></span></button>
+      </div>
+      <div class="lb-controls__end">
+        <select id="phase-select" class="lb-select" aria-label="Phase" title="Programs in every phase are ranked against one another: a Phase 1 program can rank above a Phase 3 one.">
+          <option value="all" selected>Phase: All</option>
+          <option value="P1">Phase: P1</option>
+          <option value="P1/2">Phase: P1/2</option>
+          <option value="P2">Phase: P2</option>
+          <option value="P2/3">Phase: P2/3</option>
+          <option value="P3">Phase: P3</option>
+        </select>
+        <select id="area-select" class="lb-select" aria-label="Therapeutic area">
+          <option value="all" selected>Therapeutic area: All</option>
+        </select>
+        <select id="window-select" class="lb-select" aria-label="Milestone window">
+          <option value="3">Milestones: next 3 months</option>
+          <option value="6">Milestones: next 6 months</option>
+          <option value="12">Milestones: next 12 months</option>
+          <option value="24">Milestones: next 24 months</option>
+          <option value="all" selected>Milestones: any date</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="lb-caption">
+      <p id="caption-left"></p>
+      <p id="caption-right"></p>
+    </div>
+
+    <div id="roster-error"></div>
+    <div id="roster-note"></div>
+
+    <div class="table-wrap">
+      <table class="lb-table lb-table--board">
+        <thead>
+          <tr>
+            <th style="width:96px">Rank</th>
+            <th>Drug · Indication</th>
+            <th style="width:200px">Sponsor · Trial</th>
+            <th style="width:112px">Status</th>
+            <th style="width:200px">Milestone · Source</th>
+            <th style="width:140px" class="lb-th-right">Elo rating</th>
+            <th style="width:196px">Confidence range</th>
+          </tr>
+        </thead>
+        <tbody id="roster-body"></tbody>
+      </table>
+      <button type="button" class="lb-more" id="more-btn"></button>
+    </div>
+
+    <section class="lb-cta" id="work-with-us" aria-label="Work with SAISHO">
+      <div class="lb-cta__card">
+        <h2>Benchmark your compound</h2>
+        <p>See where your program would rank against this board. We score it on the same basis,
+           privately. Nothing is added to the public board.</p>
+        <a class="lb-cta__btn" href="mailto:info@saisho.ai?subject=Benchmark%20my%20compound">Contact us</a>
+      </div>
+      <div class="lb-cta__card">
+        <h2>Ask why a program ranks where it does</h2>
+        <p>Our platform is a glass box: every score traces back to the structure, target and
+           indication behind it. The board shows the result. We can walk you through the reasons.</p>
+        <a class="lb-cta__btn lb-cta__btn--quiet" href="mailto:info@saisho.ai?subject=Question%20about%20a%20ranking">Get in touch</a>
+      </div>
+      <p class="lb-cta__note">Private assessments are separate from the public board and never
+         change a program’s public rating.</p>
+    </section>
+
+    <section class="lb-guide" id="how-to-read">
+      <h2 class="lb-guide__title">How to read this board</h2>
+      <div class="lb-legend">
+        <div>
+          <h3>Rank</h3>
+          <p>Programs are ranked in rating order. A shared rank means the ranking method does not
+             distinguish those programs at the displayed level of uncertainty; it does not establish
+             equivalent prospects. Shared ranks don’t skip numbers: several programs can share 4,
+             and the next is 5.</p>
+        </div>
+        <div>
+          <h3>Elo rating</h3>
+          <p>An <a href="https://en.wikipedia.org/wiki/Elo_rating_system" target="_blank"
+             rel="noopener">Elo rating</a>, the system used to rank chess players, calculated from
+             simulated head-to-head comparisons among programs on this board. Every program
+             starts at 1000. By design, the model judges each drug from the drug itself:
+             its molecular structure, biological target and indication. Ratings are relative model
+             assessments, not probabilities of approval.</p>
+        </div>
+        <div>
+          <h3>Confidence range</h3>
+          <p>The 95% interval shows variation in the rating when the simulated comparisons are
+             resampled and rerun. It does not capture every source of uncertainty, including
+             limitations in the model, its inputs or its ability to predict real-world
+             outcomes.</p>
+        </div>
+        <div>
+          <h3>Next milestone</h3>
+          <p>Labeled by source. A registry date is the planned end of data collection, not a
+             results date.</p>
+        </div>
+        <div>
+          <h3>Resolved</h3>
+          <p>An approval, a trial readout that misses its primary endpoints (Failed) or a
+             discontinuation without such a readout resolves a program, which then stays on the
+             board. A complete response letter (CRL) means the FDA has not approved an application
+             in its current form; it does not necessarily rule out later approval. Resolved so far:
+             <span id="n-settled">0</span>.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lb-footer" id="full-disclaimer">
+      <p>Rankings are SAISHO’s opinion, generated by its model from public information. They are
+         predictions, not a guarantee of any outcome, and not investment, medical or regulatory
+         advice. <span id="conflicts">SAISHO has no commercial relationship with any sponsor on
+         this board.</span> Company names and trial IDs are for identification only.</p>
+      <p id="corrections">Spotted an outdated trial fact? <a href="mailto:info@saisho.ai">Tell us</a>.
+         Corrections are checked against the public record.</p>
+    </footer>
+  </main>
+
+  <script>window.LEADERBOARD_API = 'https://api.saisho.ai/pipeline-leaderboard';</script>
+  <script src="leaderboard.js"></script>
 </body>
 </html>

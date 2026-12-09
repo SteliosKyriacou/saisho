@@ -33,7 +33,9 @@
 
     <!-- No webfont. typography.md prefers a legible system typeface; the SF
          stack in index.css renders natively and costs nothing to load. -->
-    <link rel="stylesheet" href="index.css">
+    <!-- Bump ?v= whenever index.css changes: Pages lets browsers cache CSS
+         for 10 minutes, so without it a new page can load with old styles. -->
+    <link rel="stylesheet" href="index.css?v=2026-12-09b">
 </head>
 <body>
 

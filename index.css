@@ -429,7 +429,7 @@ a { color: inherit; }
 .rating-card__facts dt { color: var(--label-tertiary); }
 .rating-card__facts dd { margin: 0; font-weight: 600; }
 
-.rating-card__tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+.rating-card__tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
 .rating-card__tabs button {
     min-height: 32px;
     padding: 0 var(--space-3);
@@ -470,13 +470,15 @@ a { color: inherit; }
 .meter span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.4s ease; }
 .meter--main { height: 6px; margin: var(--space-2) 0 var(--space-4); }
 
-.rating-card__risks { list-style: none; margin: 0; padding: var(--space-4) 0 0; border-top: 1px solid var(--separator); display: grid; gap: var(--space-2); }
+.rating-card__risks { list-style: none; margin: 0; padding: var(--space-4) 0 0; border-top: 1px solid var(--separator); display: grid; gap: 6px; }
 .rating-card__risks li { display: grid; grid-template-columns: 7.5rem 1fr 4rem; align-items: center; gap: var(--space-3); }
 .rating-card__risks b { text-align: right; font-size: var(--type-caption); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .rating-card__risks li.is-fixable b { color: var(--warn); }
 .rating-card__risks li.is-fixable .meter span { background: var(--warn); }
-.rating-card__risks li.is-stop b { color: var(--stop); }
-.rating-card__risks li.is-stop .meter span { background: var(--stop); }
+.rating-card__risks li.is-stop b,
+.rating-card__risks li.is-high b { color: var(--stop); }
+.rating-card__risks li.is-stop .meter span,
+.rating-card__risks li.is-high .meter span { background: var(--stop); }
 
 .rating-card__foot { margin: var(--space-4) 0 0; color: var(--label-tertiary); }
 

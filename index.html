@@ -40,7 +40,7 @@
     <!-- The functional layer. The only Liquid Glass surface on the page. -->
     <header class="nav">
         <div class="nav__inner container">
-            <a href="/" aria-label="SAISHO home">
+            <a class="nav__home" href="/" aria-label="SAISHO home">
                 <!-- The logo wordmark is white artwork, so light and dark
                      appearances need different files. -->
                 <picture>
@@ -48,24 +48,74 @@
                     <img class="nav__logo" src="assets/SAISHO-logo-light.svg" alt="SAISHO">
                 </picture>
             </a>
-            <a class="nav__link" href="/leaderboard/">
-                <svg class="nav__link-icon" viewBox="0 0 20 18" aria-hidden="true">
-                    <rect x="1.75" y="10.75" width="3.5" height="5.5" rx="1"/>
-                    <rect x="8.25" y="6.75" width="3.5" height="9.5" rx="1"/>
-                    <rect x="14.75" y="1.75" width="3.5" height="14.5" rx="1"/>
-                </svg>
-                Leaderboard
-            </a>
+            <nav class="nav__links" aria-label="Main">
+                <a class="nav__link nav__link--text" href="#how">How it works</a>
+                <a class="nav__link nav__link--text" href="#track-record">Track record</a>
+                <a class="nav__link nav__link--text" href="#why">Why a rating</a>
+                <a class="nav__link" href="/leaderboard/" aria-label="Leaderboard">
+                    <svg class="nav__link-icon" viewBox="0 0 20 18" aria-hidden="true">
+                        <rect x="1.75" y="10.75" width="3.5" height="5.5" rx="1"/>
+                        <rect x="8.25" y="6.75" width="3.5" height="9.5" rx="1"/>
+                        <rect x="14.75" y="1.75" width="3.5" height="14.5" rx="1"/>
+                    </svg>
+                    <span class="nav__link-label">Leaderboard</span>
+                </a>
+            </nav>
         </div>
     </header>
 
     <main>
 
+        <div class="page page--hero">
         <section class="hero container">
-            <h1 class="hero__title">The trusted rating agency for drug assets <span class="hero__title-tail">rated before extensive preclinical and clinical data exist</span></h1>
-            <p class="hero__lead">From just a drug’s structure, target, and indication, SAISHO rates its probability of clinical success, explains the risks, and separates fixable problems from reasons to stop. One independent rating, on one consistent scale, gives drug teams and investors a shared standard for decisions that commit years and hundreds of millions of dollars.</p>
-            <div class="hero__actions">
-                <a class="btn btn--primary" href="mailto:info@saisho.ai">Rate your asset</a>
+            <div class="hero__grid">
+                <div>
+                    <p class="eyebrow">The rating agency for drug assets</p>
+                    <h1 class="hero__title">Rate a drug before the data <span class="accent-text">exists.</span></h1>
+                    <p class="hero__lead">From just a structure, a target and an indication, SAISHO rates a drug asset’s probability of clinical success, explains the risks, and separates fixable problems from reasons to stop.</p>
+                    <div class="hero__actions">
+                        <a class="btn btn--primary" href="mailto:info@saisho.ai">Rate your asset &rarr;</a>
+                        <a class="btn btn--secondary" href="/leaderboard/">See our live predictions</a>
+                    </div>
+                </div>
+
+                <!-- Illustrative only: the numbers are not a real rating. -->
+                <aside class="rating-card" aria-label="Illustrative SAISHO rating">
+                    <div class="rating-card__head">
+                        <span class="rating-card__kicker">SAISHO rating · illustrative</span>
+                        <span class="rating-card__status"><span class="dot" aria-hidden="true"></span>Assessing</span>
+                    </div>
+                    <div class="rating-card__asset">
+                        <svg class="rating-card__mol" viewBox="0 0 64 64" aria-hidden="true">
+                            <path d="M20 22 L32 15 L44 22 L44 36 L32 43 L20 36 Z"/>
+                            <path d="M44 22 L54 16 M44 36 L54 42 M20 36 L12 42 M32 43 L32 53 M32 15 L32 7"/>
+                            <path d="M24 24 L32 19.5 M40 34 L32 38.5"/>
+                        </svg>
+                        <dl class="rating-card__facts">
+                            <div><dt>Structure</dt><dd>SMILES</dd></div>
+                            <div><dt>Target</dt><dd>Same target</dd></div>
+                            <div><dt>Indication</dt><dd class="accent-text" data-indication-label>Indication A</dd></div>
+                        </dl>
+                    </div>
+                    <div class="rating-card__tabs" role="tablist" aria-label="Indication">
+                        <button type="button" role="tab" aria-selected="true" data-ind="0">Indication A</button>
+                        <button type="button" role="tab" aria-selected="false" data-ind="1">Indication B</button>
+                        <button type="button" role="tab" aria-selected="false" data-ind="2">Indication C</button>
+                    </div>
+                    <p class="rating-card__label">Probability of clinical success</p>
+                    <div class="rating-card__score">
+                        <span class="rating-card__pct"><span data-pct>46</span><small>%</small></span>
+                        <span class="rating-card__badge" data-badge>Moderate</span>
+                    </div>
+                    <div class="meter meter--main"><span data-meter style="width:46%"></span></div>
+                    <ul class="rating-card__risks">
+                        <li><span>Chemistry</span><div class="meter"><span style="width:35%"></span></div><b>Low</b></li>
+                        <li><span>Biology</span><div class="meter"><span style="width:40%"></span></div><b>Low</b></li>
+                        <li><span>Toxicology</span><div class="meter"><span style="width:75%"></span></div><b>Fixable</b></li>
+                        <li><span>Pharmacology</span><div class="meter"><span style="width:30%"></span></div><b>Low</b></li>
+                    </ul>
+                    <p class="rating-card__foot">Same molecule. Same target. A different indication changes the risk.</p>
+                </aside>
             </div>
         </section>
 
@@ -83,6 +133,92 @@
                 </div>
             </div>
         </section>
+        </div>
+
+        <section class="section page container" id="track-record" aria-labelledby="track-title">
+            <p class="eyebrow">Track record</p>
+            <h2 class="section__title" id="track-title">Tested on the past. Proven on the future.</h2>
+            <div class="cards cards--3">
+                <div class="card">
+                    <p class="stat accent-text">0.90</p>
+                    <h3 class="card__title">AUROC on 392 past programs</h3>
+                    <p class="card__text">Approved and failed drugs, scored blind with outcomes withheld.</p>
+                </div>
+                <div class="card">
+                    <p class="stat accent-text">0.85</p>
+                    <h3 class="card__title">AUROC on 45 live programs</h3>
+                    <p class="card__text">Scored before their outcomes were known, then checked against what happened.</p>
+                </div>
+                <div class="card">
+                    <p class="stat">3</p>
+                    <h3 class="card__title">Inputs. That’s all.</h3>
+                    <p class="card__text">Structure, target and indication. No proprietary data, no data room required.</p>
+                </div>
+            </div>
+            <p class="fineprint">Past performance does not guarantee future results. Ratings are SAISHO opinion, not investment, medical or regulatory advice.</p>
+        </section>
+
+        <section class="section page container" id="how" aria-labelledby="how-title">
+            <p class="eyebrow">How it works</p>
+            <h2 class="section__title" id="how-title">From molecule to rating in three steps.</h2>
+            <ol class="steps">
+                <li class="steps__item">
+                    <span class="steps__num">01</span>
+                    <h3 class="card__title">Share three facts</h3>
+                    <p class="card__text">The drug’s structure, its biological target and the indication you plan to pursue. Nothing else needed.</p>
+                </li>
+                <li class="steps__item">
+                    <span class="steps__num">02</span>
+                    <h3 class="card__title">We reason like a review board</h3>
+                    <p class="card__text">Chemistry, biology, toxicology and pharmacology are weighed together, the way a senior drug-development team would.</p>
+                </li>
+                <li class="steps__item">
+                    <span class="steps__num">03</span>
+                    <h3 class="card__title">Get one clear rating</h3>
+                    <p class="card__text">A probability of success on one consistent scale, with every risk explained and marked fixable or a reason to stop.</p>
+                </li>
+            </ol>
+        </section>
+
+        <section class="section page container" id="why" aria-labelledby="why-title">
+            <div class="why">
+                <div>
+                    <p class="eyebrow">Why a rating</p>
+                    <h2 class="section__title" id="why-title">Bonds became a market once they had a shared rating. Drug assets still trade on opinion.</h2>
+                    <p class="section__lead">One independent rating gives drug teams and investors a common standard for decisions that commit years and hundreds of millions of dollars.</p>
+                </div>
+                <div class="why__list">
+                    <div class="card card--compact">
+                        <h3 class="card__title">Drug teams</h3>
+                        <p class="card__text">Pick the right indication, fix the fixable early, and stop the rest before they burn budget.</p>
+                    </div>
+                    <div class="card card--compact">
+                        <h3 class="card__title">Investors</h3>
+                        <p class="card__text">Underwrite assets independently before major capital decisions, on a scale you can compare.</p>
+                    </div>
+                    <div class="card card--compact">
+                        <h3 class="card__title">Licensing &amp; BD</h3>
+                        <p class="card__text">Screen in-licensing candidates fast, with the reasons behind every rating.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="band" aria-labelledby="live-title">
+            <div class="band__inner container">
+                <div>
+                    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Live leaderboard</p>
+                    <h2 class="section__title" id="live-title">Our predictions, in public.</h2>
+                    <p class="section__lead">We rank drug programs in active trials before their readouts, then follow every outcome as it lands. No hindsight, no hiding.</p>
+                </div>
+                <a class="btn btn--secondary" href="/leaderboard/">Explore the leaderboard &rarr;</a>
+            </div>
+        </section>
+
+        <section class="cta container" aria-labelledby="cta-title">
+            <h2 class="cta__title" id="cta-title">Know where your asset stands, <span class="accent-text">before you commit.</span></h2>
+            <p class="cta__lead">Send us a structure, a target and an indication. We’ll send back a rating and the reasons behind it.</p>
+        </section>
 
     </main>
 
@@ -96,6 +232,39 @@
             <p style="margin:0"><a href="mailto:info@saisho.ai">info@saisho.ai</a></p>
         </div>
     </footer>
+
+
+    <script>
+    // Illustrative rating card: switching the indication changes the rating.
+    // Example values only, not a real SAISHO rating.
+    (function () {
+        var card = document.querySelector('.rating-card');
+        if (!card) return;
+        var data = [
+            { label: 'Indication A', pct: 46, badge: 'Moderate', risks: [[35, 'Low', ''], [40, 'Low', ''], [75, 'Fixable', 'fixable'], [30, 'Low', '']] },
+            { label: 'Indication B', pct: 71, badge: 'Strong',   risks: [[35, 'Low', ''], [25, 'Low', ''], [30, 'Low', ''], [30, 'Low', '']] },
+            { label: 'Indication C', pct: 18, badge: 'Weak',     risks: [[35, 'Low', ''], [85, 'Stop', 'stop'], [75, 'Fixable', 'fixable'], [45, 'Low', '']] }
+        ];
+        var tabs = card.querySelectorAll('[data-ind]');
+        var rows = card.querySelectorAll('.rating-card__risks li');
+        function show(i) {
+            var d = data[i];
+            tabs.forEach(function (t, j) { t.setAttribute('aria-selected', String(j === i)); });
+            card.querySelector('[data-indication-label]').textContent = d.label;
+            card.querySelector('[data-pct]').textContent = d.pct;
+            card.querySelector('[data-badge]').textContent = d.badge;
+            card.querySelector('[data-meter]').style.width = d.pct + '%';
+            rows.forEach(function (li, j) {
+                var r = d.risks[j];
+                li.querySelector('.meter span').style.width = r[0] + '%';
+                li.querySelector('b').textContent = r[1];
+                li.className = r[2] ? 'is-' + r[2] : '';
+            });
+        }
+        tabs.forEach(function (t) { t.addEventListener('click', function () { show(+t.dataset.ind); }); });
+        show(0);
+    })();
+    </script>
 
 </body>
 </html>

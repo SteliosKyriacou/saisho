@@ -154,6 +154,31 @@ a { color: inherit; }
 
 .nav__logo { height: 22px; width: auto; }
 
+/* Plain text link with a bar-chart glyph, in the secondary label colour.
+   44px tall so the target meets the minimum (accessibility.md › Controls). */
+.nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    color: var(--label-secondary);
+    font-size: var(--type-body);
+    font-weight: 400;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+.nav__link:hover,
+.nav__link:focus-visible { color: var(--label); }
+
+.nav__link-icon {
+    width: 20px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+
 /* Reduce Transparency has an answer: fall back to an opaque bar. */
 @media (prefers-reduced-transparency: reduce) {
     .nav {

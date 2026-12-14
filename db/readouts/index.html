@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Readouts — AlphaForge</title>
+  <link rel="icon" href="/db/static/favicon.svg">
+  <link rel="stylesheet" href="/db/static/styles.css">
+</head>
+<body>
+  <header class="header-bar">
+    <div class="header-bar__inner">
+      <a href="/db/" style="display:flex;align-items:center;text-decoration:none">
+        <img src="/db/static/SAISHO-logo.svg" alt="SAISHO" class="saisho-logo">
+      </a>
+      <div style="display:flex;align-items:center;gap:var(--space-6)">
+        <div class="header-bar__meta" id="gate-owner" hidden></div>
+        <div class="header-bar__meta">
+          <a href="/db/" style="color:inherit">← Explorer</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <h1>Readouts</h1>
+    <p>
+      Clinical-trial readouts since May 2026 — FDA approvals from Drugs@FDA, and phase 2/3 trials
+      stopped for a stated scientific reason from ClinicalTrials.gov. Only molecules with a
+      structure RDKit can verify are kept, because that structure is what links a readout back to
+      the archive.
+    </p>
+  </div>
+
+  <main class="container">
+    <div class="lb-filters">
+      <div class="segmented" id="outcome-seg" role="group" aria-label="Outcome">
+        <button type="button" data-outcome="all" aria-pressed="true">All</button>
+        <button type="button" data-outcome="success" aria-pressed="false">Approved</button>
+        <button type="button" data-outcome="failure" aria-pressed="false">Failed</button>
+      </div>
+      <div class="segmented" id="timing-seg" role="group" aria-label="Prediction timing">
+        <button type="button" data-timing="all" aria-pressed="true">Any timing</button>
+        <button type="button" data-timing="before" aria-pressed="false"
+                title="Every prediction was made before the data was public">Blind</button>
+        <button type="button" data-timing="both" aria-pressed="false">Both sides</button>
+        <button type="button" data-timing="after" aria-pressed="false">Only after</button>
+        <button type="button" data-timing="none" aria-pressed="false">Not predicted</button>
+        <button type="button" data-timing="n/a" aria-pressed="false"
+                title="A new formulation of a long-marketed molecule — no first readout to be blind to">No readout</button>
+        <button type="button" data-timing="frozen" aria-pressed="false"
+                title="The data became public after January 2025, so a web-off run could not have known it whatever its timestamp">Blind to frozen model</button>
+      </div>
+      <button type="button" class="btn" id="refresh-btn">Check for new readouts</button>
+    </div>
+
+    <div id="refresh-note"></div>
+    <div id="error-slot"></div>
+    <div class="stat-row" id="stat-row"></div>
+
+    <div class="table-wrap">
+      <table id="ro-table">
+        <thead>
+          <tr>
+            <th style="width:104px"><span class="th-qual">outcome recorded</span><span class="th-label">Announced</span></th>
+            <th style="width:124px"><span class="th-qual">result made public</span><span class="th-label">First data</span></th>
+            <th style="width:112px"><span class="th-qual">ours, in the archive</span><span class="th-label">Earliest prediction</span></th>
+            <th>Drug</th>
+            <th>Sponsor</th>
+            <th>Indication</th>
+            <th style="width:92px">Outcome</th>
+            <th class="num" style="width:96px"><span class="th-qual">mean Clinical Risk</span><span class="th-label">Frozen</span></th>
+            <th class="num" style="width:104px"><span class="th-qual">mean Clinical Risk</span><span class="th-label">Unfrozen</span></th>
+            <th style="width:120px">Predicted?</th>
+            <th style="width:154px"><span class="th-qual">vs first data</span><span class="th-label">Timing</span></th>
+            <th style="width:110px">Source</th>
+          </tr>
+        </thead>
+        <tbody id="ro-body"></tbody>
+      </table>
+    </div>
+
+    <p class="chart-sub" style="margin-top:var(--space-6)">
+      <b>Frozen</b> and <b>Unfrozen</b> are the mean Clinical Risk Score across this molecule's web-off and
+      web-on predictions — lower is better. Click any row for the structure, target, indication
+      and the full prediction statistics, with a link into the explorer.
+      <b>Predicted?</b> matches on InChIKey, so it finds the molecule however its SMILES was
+      written. <b>Timing</b> compares each prediction's timestamp with the
+      announcement date: <b>before</b> means the call was made blind, <b>after</b> means the result
+      was already public, and <b>both</b> means predictions fall either side.
+      <b>Check for new readouts</b> looks only for announcements dated after the latest one
+      already stored.
+    </p>
+  </main>
+
+  <div id="drawer-slot"></div>
+  <script>window.DB_API = 'https://api.saisho.ai/db'; window.DB_BASE = '/db';</script>
+  <script src="/db/static/gate.js"></script>
+  <script src="/db/static/readouts.js"></script>
+</body>
+</html>

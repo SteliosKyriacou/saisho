@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Watchlist — AlphaForge</title>
+  <link rel="icon" href="/db/static/favicon.svg">
+  <link rel="stylesheet" href="/db/static/styles.css">
+</head>
+<body>
+  <header class="header-bar">
+    <div class="header-bar__inner">
+      <a href="/db/" style="display:flex;align-items:center;text-decoration:none">
+        <img src="/db/static/SAISHO-logo.svg" alt="SAISHO" class="saisho-logo">
+      </a>
+      <div style="display:flex;align-items:center;gap:var(--space-6)">
+        <div class="header-bar__meta" id="gate-owner" hidden></div>
+        <div class="header-bar__meta">
+          <a href="/db/readouts/" style="color:inherit">Readouts</a> ·
+          <a href="/db/analysis/" style="color:inherit">Analysis</a> ·
+          <a href="/db/" style="color:inherit">← Explorer</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <h1>Watchlist</h1>
+    <p>
+      Clinical trials we are following. Each one carries the median <b>Clinical Risk Score</b>
+      computed from the archive for its SMILES, target and indication — frozen (web off) and
+      unfrozen (web on) — alongside its catalyst, its readout once it lands, and the dated news
+      behind it. Click a row to see the full history, record an outcome, or file a link.
+    </p>
+    <p class="chart-sub">
+      <b>What the outside world reported</b> — status, phase, catalyst dates, events, approvals
+      and source links — comes from the MASTER watchlist and is taken as given.
+      <b>The scores are ours</b>: computed from the timestamped prediction archive on every
+      import and rescore, never copied from a spreadsheet.
+    </p>
+  </div>
+
+  <main class="container">
+    <div class="table-toolbar">
+      <div style="display:flex;gap:var(--space-4);align-items:flex-end;flex-wrap:wrap">
+        <div>
+          <div class="control-label">Search</div>
+          <input type="text" id="f-q" placeholder="name, code, target, indication, SMILES"
+                 style="min-width:17rem">
+        </div>
+        <div>
+          <div class="control-label">Status</div>
+          <select id="f-status"><option value="">Any</option></select>
+        </div>
+        <div>
+          <div class="control-label">Readout</div>
+          <div class="segmented" id="outcome-seg" role="group" aria-label="Readout state">
+            <button type="button" data-outcome="all" aria-pressed="true">All</button>
+            <button type="button" data-outcome="undecided" aria-pressed="false"
+                    title="No readout recorded yet">Pending</button>
+            <button type="button" data-outcome="decided" aria-pressed="false">Read out</button>
+          </div>
+        </div>
+        <button type="button" class="btn" id="add-btn">+ Add trial</button>
+        <button type="button" class="btn btn--secondary" id="rescore-btn"
+                title="Recompute every median against the current archive">Rescore all</button>
+      </div>
+      <div class="chart-sub" id="summary"></div>
+    </div>
+
+    <div id="error-slot"></div>
+    <div class="stat-row" id="stat-row"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="name">Trial<span class="th-arrow"></span></th>
+            <th class="sortable" data-sort="target">Target / Class<span class="th-arrow"></span></th>
+            <th class="sortable" data-sort="indication">Indication<span class="th-arrow"></span></th>
+            <th class="sortable" style="width:120px" data-sort="status">Status<span class="th-arrow"></span></th>
+            <th class="sortable" style="width:104px" data-sort="catalyst">Catalyst<span class="th-arrow"></span></th>
+            <th class="num sortable" style="width:104px" data-sort="frozen"><span class="th-qual th-qual--ok">median before readout</span><span class="th-label">Frozen</span><span class="th-arrow"></span></th>
+            <th class="num sortable" style="width:110px" data-sort="unfrozen"><span class="th-qual th-qual--ok">median before readout</span><span class="th-label">Unfrozen</span><span class="th-arrow"></span></th>
+            <th class="sortable" style="width:104px" data-sort="first_pred"><span class="th-qual">unfrozen runs</span><span class="th-label">First predicted</span><span class="th-arrow"></span></th>
+            <th class="sortable" style="width:104px" data-sort="last_pred"><span class="th-qual">unfrozen runs</span><span class="th-label">Last predicted</span><span class="th-arrow"></span></th>
+            <th class="sortable" style="width:112px" data-sort="catalyst_after"><span class="th-qual">vs first prediction</span><span class="th-label">Catalyst after?</span><span class="th-arrow"></span></th>
+            <th class="sortable" style="width:104px" data-sort="readout">Readout<span class="th-arrow"></span></th>
+            <th class="num sortable" style="width:62px" data-sort="news">News<span class="th-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="wl-body"></tbody>
+      </table>
+    </div>
+    <div class="pager" id="pager"></div>
+
+    <div class="page-head" style="margin-top:var(--space-8)">
+      <h2>How the scores have held up</h2>
+      <p>
+        Medians count only predictions timestamped <b>before that trial's readout</b> — the
+        ones that could not have known the answer. Only trials that have actually read out —
+        <b>Approved</b> or <b>Failed</b> — can be scored. Trials still running have no answer to be right or wrong about, and
+        <i>Active&nbsp;-&nbsp;indication setback</i> is a mixed verdict, so both are excluded and
+        counted separately below. Scored as <b>P(success) = 100 − Clinical Risk Score</b>,
+        success as the positive class.
+      </p>
+      <div class="segmented" id="curve-window-seg" role="group" aria-label="Prediction window"
+           style="margin-right:var(--space-3)">
+        <button type="button" data-window="prospective" aria-pressed="true"
+                title="Only predictions made before the readout">Prospective</button>
+        <button type="button" data-window="all" aria-pressed="false"
+                title="Every prediction, including those made after the result was public">All predictions</button>
+      </div>
+      <div class="segmented" id="curve-web-seg" role="group" aria-label="Run type">
+        <button type="button" data-web="frozen" aria-pressed="true"
+                title="Web search off: model-only, knowledge ends January 2025">Frozen</button>
+        <button type="button" data-web="unfrozen" aria-pressed="false"
+                title="Web search on: consulted live web results">Unfrozen</button>
+      </div>
+      <div class="chart-sub" id="curve-meta"></div>
+      <div id="curve-warn"></div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:var(--space-5)">
+      <div class="chart-title">Calibration — outcome by Clinical Risk Score band</div>
+      <div class="chart-sub">
+        Each bar is one ten-point band. The share that was approved and the share that
+        failed are printed on the segments; <b>n</b> under the axis is how many trials the
+        band holds. A band with few trials is a weak claim however clean its split.
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--outcome-success)"></span>Approved</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--outcome-failure)"></span>Failed</span>
+      </div>
+      <div class="chart-host" id="chart-calib"></div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:var(--space-5)">
+      <div class="chart-title">Score distribution by outcome — every trial is a point</div>
+      <div class="chart-sub">
+        The violin is the shape; the dots are the trials. <b>Click any dot</b> to open that
+        trial and check it — a high risk score that was approved anyway is either a wrong
+        status, a wrong target/indication match, or a genuine miss, and the drawer is where
+        you can tell which. The bar across each violin is its median.
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--outcome-success)"></span>Approved</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--outcome-failure)"></span>Failed</span>
+      </div>
+      <div class="chart-host" id="chart-violin"></div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">ROC</div>
+        <div class="chart-sub" id="roc-sub"></div>
+        <div class="chart-host" id="chart-roc"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Precision–recall</div>
+        <div class="chart-sub" id="pr-sub"></div>
+        <div class="chart-host" id="chart-pr"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="drawer-slot"></div>
+  <script>window.DB_API = 'https://api.saisho.ai/db'; window.DB_BASE = '/db';</script>
+  <script src="/db/static/gate.js"></script>
+  <script src="/db/static/charts.js"></script>
+  <script src="/db/static/watchlist.js"></script>
+</body>
+</html>

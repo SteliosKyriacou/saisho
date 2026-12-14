@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Analysis — AlphaForge Evidence Explorer</title>
+  <link rel="icon" href="/db/static/favicon.svg">
+  <link rel="stylesheet" href="/db/static/styles.css">
+</head>
+<body>
+  <header class="header-bar">
+    <div class="header-bar__inner">
+      <a href="/db/" style="display:flex;align-items:center;text-decoration:none">
+        <img src="/db/static/SAISHO-logo.svg" alt="SAISHO" class="saisho-logo">
+      </a>
+      <div class="header-bar__meta" id="gate-owner" hidden></div>
+      <div class="header-bar__meta"><a href="/db/readouts/" style="color:inherit">Readouts</a> · <a href="/db/" style="color:inherit">← Explorer</a></div>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <h1>Outcomes by risk score</h1>
+    <p>
+      Every programme with a known real-world outcome, grouped by its Clinical Risk Score.
+      One row per molecule: outcomes are resolved per drug, so indications are merged.
+      Approvals come from openFDA Drugs@FDA; failures, withdrawals and ongoing status
+      from ClinicalTrials.gov.
+    </p>
+  </div>
+
+  <main class="container">
+    <div class="table-toolbar">
+      <div style="display:flex; gap:var(--space-6); align-items:flex-start; flex-wrap:wrap;">
+        <div>
+          <div class="control-label">Dataset</div>
+          <div class="segmented" id="dataset-seg" role="group" aria-label="Dataset">
+            <button type="button" data-dataset="programmes|all" aria-pressed="true"
+                    title="The curated programme set: one point per tracked trial programme, from trials.db">Programmes</button>
+            <button type="button" data-dataset="readouts|all" aria-pressed="false"
+                    title="Every readout with a verifiable structure and a prediction in the archive">Readouts · all</button>
+            <button type="button" data-dataset="readouts|blind" aria-pressed="false"
+                    title="Readouts where at least one prediction predates the data becoming public">Readouts · blind</button>
+            <button type="button" data-dataset="readouts|blind_frozen" aria-pressed="false"
+                    title="Readouts whose data became public after January 2025, so a web-off run could not have known them">Readouts · blind to frozen</button>
+          </div>
+        </div>
+        <div>
+          <div class="control-label">Averaging window</div>
+          <div class="segmented" id="window-seg" role="group" aria-label="Averaging window">
+            <button type="button" data-window="retrospective" aria-pressed="false"
+                    title="Average every prediction, whenever it was made">Retrospective</button>
+            <button type="button" data-window="prospective" aria-pressed="true"
+                    title="Average only predictions made before the readout">Prospective</button>
+          </div>
+        </div>
+        <div>
+          <div class="control-label">Predictions used</div>
+          <div class="segmented" id="web-seg" role="group" aria-label="Frozen or unfrozen predictions">
+            <button type="button" data-web="both" aria-pressed="false">Both</button>
+            <button type="button" data-web="frozen" aria-pressed="true"
+                    title="Web search off: model-only, reproducible, knowledge ends January 2025">Frozen</button>
+            <button type="button" data-web="unfrozen" aria-pressed="false"
+                    title="Web search on: consulted live web results">Unfrozen</button>
+          </div>
+        </div>
+        <div id="outcome-toggles" style="display:contents">
+        <div>
+          <div class="control-label">Ongoing trials</div>
+          <div class="segmented" id="ongoing-seg" role="group" aria-label="Ongoing trials">
+            <button type="button" data-ongoing="1" aria-pressed="false">Include</button>
+            <button type="button" data-ongoing="0" aria-pressed="true">Exclude</button>
+          </div>
+        </div>
+        <div>
+          <div class="control-label">Outcome unknown</div>
+          <div class="segmented" id="undefined-seg" role="group" aria-label="Undefined outcomes">
+            <button type="button" data-undefined="1" aria-pressed="false"
+                    title="Trials ran but the registry does not establish the outcome">Include</button>
+            <button type="button" data-undefined="0" aria-pressed="true">Exclude</button>
+          </div>
+        </div>
+        </div>
+
+      </div>
+      <div id="dataset-note"></div>
+      <div class="chart-sub" id="summary"></div>
+    </div>
+
+    <div id="error-slot"></div>
+    <div class="stat-row" id="stat-row"></div>
+
+    <div class="chart-card" style="margin-bottom:var(--space-6)">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Trials per Clinical Risk Score band — count</div>
+          <div class="chart-sub" id="count-sub"></div>
+        </div>
+        <div class="legend" id="legend-1"></div>
+      </div>
+      <div class="chart-body" id="chart-count"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Trials per Clinical Risk Score band — share</div>
+          <div class="chart-sub">Each band normalised to 100%, so the mix is comparable across bands regardless of how many trials fall in each.</div>
+        </div>
+        <div class="legend" id="legend-2"></div>
+      </div>
+      <div class="chart-body" id="chart-pct"></div>
+    </div>
+
+    <div class="chart-grid" style="margin-top:var(--space-6)">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">ROC curve</div>
+            <div class="chart-sub" id="roc-sub"></div>
+          </div>
+        </div>
+        <div class="chart-body" id="chart-roc"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">Precision-recall curve</div>
+            <div class="chart-sub" id="pr-sub"></div>
+          </div>
+        </div>
+        <div class="chart-body" id="chart-pr"></div>
+      </div>
+    </div>
+
+    <p class="chart-sub" style="margin-top:var(--space-4)">
+      The curves compare FDA <b>success</b> against scientific <b>failure</b> only.
+      <b>Outcome unknown</b> also absorbs "post-marketing, no FDA record": a phase 4 trial shows the
+      drug is marketed somewhere, but no FDA application was found and no other regulator is
+      checked, so it is not an asserted outcome either way. <b>Outcome unknown</b> means
+      trials ran but the registry does not settle what happened; programmes with no FDA application and no
+      registered trial are <b>always excluded</b> — there is no evidence about them either way.
+      Neither they nor unknown outcomes enter the curves.
+      Both curves treat <b>success as the positive class</b> and use <b>100 − Clinical Risk Score</b> as the
+      predictor of success, so a useful model bows above the diagonal. That score orders
+      programmes; it is not a calibrated probability. They are computed on decided
+      programmes only — an ongoing trial is neither a hit nor a miss, so the ongoing toggle
+      does not change them.
+    </p>
+
+    <div class="table-toolbar" style="margin-top:var(--space-12)">
+      <div>
+        <div class="section-title" style="margin-bottom:2px">Records behind the charts</div>
+        <div class="chart-sub" id="records-count"></div>
+      </div>
+      <div class="chart-sub">Click a row for its outcome and the official announcement.</div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="records-table">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="timestamp">Timestamp</th>
+            <th class="sortable" data-sort="drug">Drug</th>
+            <th>SMILES</th>
+            <th>Target</th>
+            <th>Indication</th>
+            <th class="sortable" data-sort="cdr_score"><span class="th-qual th-qual--ok">calibrated</span><span class="th-label">Clinical Risk</span><span class="th-arrow"></span></th>
+            <th><span class="th-qual">non-calibrated</span><span class="th-label">TCSP</span></th>
+            <th><span class="th-qual">non-calibrated</span><span class="th-label">P1 / P2 / P3</span></th>
+            <th>Web</th>
+            <th>Outcome</th>
+            <th>Announced</th>
+          </tr>
+        </thead>
+        <tbody id="records-body"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <div class="info" id="records-page"></div>
+      <div class="controls">
+        <button type="button" class="btn btn--secondary" id="rec-prev">Previous</button>
+        <button type="button" class="btn btn--secondary" id="rec-next">Next</button>
+      </div>
+    </div>
+
+    <p class="chart-sub" style="margin-top:var(--space-6)">
+      The Clinical Risk Score is calibrated: lower is better. Colour is paired with the band
+      label and the tooltip everywhere, so red and green never carry the meaning alone —
+      but if you read these charts with a colour-vision deficiency, the share chart is the
+      easier of the two, since position within the bar is fixed.
+    </p>
+  </main>
+
+  <div id="drawer-slot"></div>
+  <script>window.DB_API = 'https://api.saisho.ai/db'; window.DB_BASE = '/db';</script>
+  <script src="/db/static/gate.js"></script>
+  <script src="/db/static/analysis.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AlphaForge Evidence Explorer</title>
+  <link rel="icon" href="/db/static/favicon.svg">
+  <link rel="stylesheet" href="/db/static/styles.css">
+</head>
+<body>
+  <header class="header-bar">
+    <div class="header-bar__inner">
+      <img src="/db/static/SAISHO-logo.svg" alt="SAISHO" class="saisho-logo">
+      <div style="display:flex;align-items:center;gap:var(--space-6)">
+        <a href="/db/readouts/" class="chart-sub" style="color:var(--text-secondary);text-decoration:none">Readouts</a>
+        <a href="/db/analysis/" class="chart-sub" style="color:var(--text-secondary);text-decoration:none">Analysis</a>
+        <a href="/db/usage/" class="chart-sub" style="color:var(--text-secondary);text-decoration:none">Usage</a>
+        <div class="header-bar__meta" id="gate-owner" hidden></div>
+      <div class="header-bar__meta" id="corpus-meta">loading corpus…</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <h1>Evidence Explorer</h1>
+    <p>
+      Search every timestamped clinical-attrition prediction in the merged archive.
+      Each result is re-verified against its RFC&nbsp;3161 timestamp token before it is shown.
+    </p>
+  </div>
+
+  <main class="container">
+    <form class="card" id="search-form">
+      <div class="section-title">Query</div>
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <div class="field-head">
+            <label for="f-smiles">SMILES</label>
+            <div class="segmented segmented--sm" id="smiles-seg" role="group" aria-label="SMILES match mode">
+              <button type="button" data-smilesmode="molecule" aria-pressed="true"
+                      title="Match the same compound however it is written">Molecule</button>
+              <button type="button" data-smilesmode="skeleton" aria-pressed="false"
+                      title="Also ignore stereochemistry">Skeleton</button>
+              <button type="button" data-smilesmode="text" aria-pressed="false"
+                      title="Plain string match on the stored SMILES">Text</button>
+            </div>
+          </div>
+          <input id="f-smiles" name="smiles" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="e.g. CN1C=C(C2=CC=CC=C21)C3=NC(=NC=C3)…">
+          <div id="smiles-note"></div>
+        </div>
+        <div class="form-group">
+          <label for="f-target">Target</label>
+          <input id="f-target" name="target" type="text" autocomplete="off" list="targets"
+                 placeholder="e.g. EGFR">
+          <datalist id="targets"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="f-indication">Indication</label>
+          <input id="f-indication" name="indication" type="text" autocomplete="off" list="indications"
+                 placeholder="e.g. Non-small cell lung cancer">
+          <datalist id="indications"></datalist>
+        </div>
+      </div>
+      <div class="form-actions">
+        <div style="display:flex; gap:var(--space-6); align-items:center; flex-wrap:wrap;">
+          <div>
+            <div class="control-label">Match</div>
+            <div class="segmented" id="match-seg" role="group" aria-label="Match mode">
+              <button type="button" data-match="contains" aria-pressed="true">Contains</button>
+              <button type="button" data-match="exact" aria-pressed="false">Exact</button>
+            </div>
+          </div>
+          <div>
+            <div class="control-label">Web search</div>
+            <div class="segmented" id="web-seg" role="group" aria-label="Web search option">
+              <button type="button" data-web="any" aria-pressed="true">Any</button>
+              <button type="button" data-web="on" aria-pressed="false">On</button>
+              <button type="button" data-web="off" aria-pressed="false"
+                      title="Model-only runs: knowledge ends January 2025">Off</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:var(--space-3); align-items:center;">
+          <button type="button" class="btn btn--secondary" id="reset-btn">Reset</button>
+          <button type="submit" class="btn" id="search-btn">Search</button>
+        </div>
+      </div>
+      <p class="chart-sub" style="margin-top:var(--space-3)">
+        Leave every field blank to browse the whole archive. Matching is case-insensitive.
+        <b>Molecule</b> matches the same compound even when the SMILES string differs — RDKit
+        canonicalises your query and compares structures, not text.
+        <b>Web search On</b> keeps runs that pulled in live web results — those are not frozen,
+        so re-running one today could give a different answer. <b>Off</b> keeps the model-only,
+        reproducible runs, whose knowledge ends <b>January&nbsp;2025</b>.
+        Only <b>Clinical Risk Score</b> is calibrated; TCSP and the phase probabilities are raw model output.
+      </p>
+    </form>
+
+    <div id="error-slot"></div>
+
+    <section id="results" hidden>
+      <div class="stat-row" id="stat-row"></div>
+
+      <div class="chart-card" id="split-card" style="margin-bottom:var(--space-6)" hidden>
+        <div class="chart-head">
+          <div>
+            <div class="chart-title" id="split-title">Web search on vs off</div>
+            <div class="chart-sub" id="split-sub"></div>
+          </div>
+          <div class="chart-sub" id="split-verdict"></div>
+        </div>
+        <div class="chart-body" id="split-chart"></div>
+        <div class="legend" id="split-legend"></div>
+      </div>
+
+      <div class="chart-grid" style="margin-bottom:var(--space-6)">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title" id="dist-title">Distribution of Clinical Risk Scores</div>
+              <div class="chart-sub" id="dist-sub"></div>
+            </div>
+          </div>
+          <div class="chart-body" id="dist-chart"></div>
+          <div class="legend" id="dist-legend"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title" id="time-title">Risk score over time</div>
+              <div class="chart-sub" id="time-sub"></div>
+            </div>
+          </div>
+          <div class="chart-body" id="time-chart"></div>
+          <div class="legend" id="time-legend"></div>
+        </div>
+      </div>
+
+      <div class="table-toolbar">
+        <div>
+          <div class="section-title" style="margin-bottom:2px">Matching records</div>
+          <div class="chart-sub" id="result-count"></div>
+        </div>
+        <div style="display:flex; gap:var(--space-3); align-items:center; flex-wrap:wrap;">
+          <label class="chart-sub" for="metric-select">Score</label>
+          <select id="metric-select" class="btn btn--secondary" style="padding:0 var(--space-3)">
+            <option value="cdr_score">Clinical Risk Score</option>
+            <option value="tcsp">Clinical success probability</option>
+            <option value="p1">Phase 1 probability</option>
+            <option value="p2">Phase 2 probability</option>
+            <option value="p3">Phase 3 probability</option>
+          </select>
+          <button type="button" class="btn btn--secondary" id="csv-btn">Download CSV</button>
+        </div>
+      </div>
+
+      <div id="csv-note"></div>
+
+      <div class="table-wrap">
+        <table id="results-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="timestamp"><span class="th-label">Timestamp</span><span class="th-arrow"></span></th>
+              <th>SMILES</th>
+              <th>Target</th>
+              <th>Indication</th>
+              <th class="sortable" data-sort="cdr_score"><span class="th-qual th-qual--ok">calibrated</span><span class="th-label">Clinical Risk</span><span class="th-arrow"></span></th>
+              <th class="sortable" data-sort="tcsp"><span class="th-qual">non-calibrated</span><span class="th-label">TCSP</span><span class="th-arrow"></span></th>
+              <th><span class="th-qual">non-calibrated</span>P1 / P2 / P3</th>
+              <th>Web</th>
+              <th>Biology</th>
+              <th>Tox</th>
+              <th>PK</th>
+              <th>Fingerprint</th>
+              <th>Verified</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <div class="info" id="page-info"></div>
+        <div class="controls">
+          <button type="button" class="btn btn--secondary" id="prev-btn">Previous</button>
+          <button type="button" class="btn btn--secondary" id="next-btn">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="empty-slot"></div>
+  </main>
+
+  <div id="drawer-slot"></div>
+  <script>window.DB_API = 'https://api.saisho.ai/db'; window.DB_BASE = '/db';</script>
+  <script src="/db/static/gate.js"></script>
+  <script src="/db/static/app.js"></script>
+</body>
+</html>

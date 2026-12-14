@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Usage — AlphaForge Evidence Explorer</title>
+  <link rel="icon" href="/db/static/favicon.svg">
+  <link rel="stylesheet" href="/db/static/styles.css">
+</head>
+<body>
+  <header class="header-bar">
+    <div class="header-bar__inner">
+      <a href="/db/" style="display:flex;align-items:center;text-decoration:none">
+        <img src="/db/static/SAISHO-logo.svg" alt="SAISHO" class="saisho-logo">
+      </a>
+        <div class="header-bar__meta"><a href="/db/" style="color:inherit">← Back to the explorer</a></div>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <h1>Usage</h1>
+    <p>
+      Where the archive is being searched from, and how much. Only real queries are
+      counted — searches, CSV exports, records opened and evidence downloads. Page views,
+      and this dashboard's own traffic, are not. Counts only: individual addresses are
+      never shown, and locations are resolved on this machine.
+    </p>
+  </div>
+
+  <main class="container">
+    <div class="table-toolbar">
+      <div>
+        <div class="section-title" style="margin-bottom:2px">Period</div>
+        <div class="chart-sub" id="period-note">all time</div>
+      </div>
+      <div class="segmented" id="range-seg" role="group" aria-label="Time range">
+        <button type="button" data-days="1" aria-pressed="false">24 h</button>
+        <button type="button" data-days="7" aria-pressed="false">7 days</button>
+        <button type="button" data-days="30" aria-pressed="false">30 days</button>
+        <button type="button" data-days="0" aria-pressed="true">All time</button>
+      </div>
+    </div>
+
+    <div id="error-slot"></div>
+    <div class="stat-row" id="stat-row"></div>
+
+    <div class="chart-card" style="margin-bottom:var(--space-6)">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Where searches come from</div>
+          <div class="chart-sub" id="map-sub"></div>
+        </div>
+        <div class="legend" id="map-legend"></div>
+      </div>
+      <div class="chart-body" id="map"></div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:var(--space-6)">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Queries over time</div>
+          <div class="chart-sub" id="time-sub"></div>
+        </div>
+      </div>
+      <div class="chart-body" id="timeline"></div>
+    </div>
+
+    <div class="chart-grid">
+      <div>
+        <div class="section-title">By location</div>
+        <div class="table-wrap">
+          <table><thead><tr>
+            <th id="places-head">Place</th><th style="text-align:right">Queries</th><th style="text-align:right">Unique IPs</th>
+          </tr></thead><tbody id="country-body"></tbody></table>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">By action</div>
+        <div class="table-wrap">
+          <table><thead><tr>
+            <th>Action</th><th style="text-align:right">Count</th>
+          </tr></thead><tbody id="path-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <p class="chart-sub" style="margin-top:var(--space-6)">
+      Locations are resolved on this machine using
+      <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">IP Geolocation by DB-IP</a>
+      (City Lite, CC BY 4.0) with a country-level fallback — no address is sent anywhere to be
+      looked up. City resolution is approximate and often points at the network's exchange rather
+      than the visitor.
+    </p>
+  </main>
+
+  <script>window.DB_API = 'https://api.saisho.ai/db'; window.DB_BASE = '/db';</script>
+  <script src="/db/static/gate.js"></script>
+  <script src="/db/static/usage.js"></script>
+</body>
+</html>

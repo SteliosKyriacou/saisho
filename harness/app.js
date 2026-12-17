@@ -388,13 +388,21 @@
   // ------------------------------------------------------------------ rendering events
   function renderCandidate(c) {
     const dl = el('dl');
-    const rows = [['SMILES', c.smiles, 'smiles'], ['Target', c.target], ['Indication', c.indication],
-                  ['Auxiliary', c.auxiliary]];
+    const ideal = !c.smiles;
+    const rows = [['SMILES', ideal ? 'none — ideal-molecule assessment' : c.smiles, 'smiles'],
+                  ['Target', c.target], ['Indication', c.indication], ['Auxiliary', c.auxiliary]];
     for (const [k, v, cls] of rows) {
       if (!v && k === 'Auxiliary') continue;
       dl.append(el('dt', { text: k }), el('dd', { class: cls || '', text: v || '(not given)' }));
     }
-    $('#messages').append(el('div', { class: 'card candidate' }, dl));
+    const note = ideal ? el('p', { class: 'candidate__note' },
+      el('strong', { text: 'Ideal-molecule assessment. ' }),
+      'No compound was given, so the board grants that chemistry is solved — an optimal, ' +
+      'selective molecule with ideal ADME and no chemistry-driven toxicity — and judges the ' +
+      'ceiling for this target and indication. Target biology is not granted: on-target ' +
+      'toxicity, target validation, the clinical bar and whether such a molecule is attainable ' +
+      'are all still scored.') : null;
+    $('#messages').append(el('div', { class: 'card candidate' }, dl, note));
   }
 
   function renderEvent(ev, box) {

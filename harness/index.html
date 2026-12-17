@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>SAISHO Harness · Expert review board</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <script src="config.js"></script>
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+</head>
+<body>
+  <!-- Sign-in: the AlphaForge API key. Nothing else renders until it checks out. -->
+  <div id="gate" class="gate" hidden>
+    <form class="gate__box" id="gate-form">
+      <img class="logo-dark" src="SAISHO-logo.svg" alt="SAISHO" height="28">
+      <img class="logo-light" src="SAISHO-logo-light.svg" alt="SAISHO" height="28">
+      <h1>Expert review board</h1>
+      <p class="muted">Sign in with your AlphaForge API key.</p>
+      <input id="gate-key" type="password" autocomplete="current-password" placeholder="API key" required>
+      <button class="btn btn--primary" type="submit">Sign in</button>
+      <p id="gate-error" class="error" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__top">
+        <a class="brand" href="#" id="brand">
+          <img class="logo-dark" src="SAISHO-logo.svg" alt="SAISHO" height="20">
+          <img class="logo-light" src="SAISHO-logo-light.svg" alt="SAISHO" height="20">
+          <span>Harness</span>
+        </a>
+        <button class="icon-btn" id="collapse" title="Hide sidebar" aria-label="Hide sidebar">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+        </button>
+      </div>
+      <button class="new-chat" id="new-chat">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        New review
+      </button>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Search chats">
+      </div>
+      <nav class="chats" id="chats" aria-label="Chats"></nav>
+      <div class="sidebar__bottom">
+        <button class="side-link" id="open-files">
+          <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Folder &amp; notes</span>
+        </button>
+        <div class="user">
+          <div class="avatar avatar--user" id="user-avatar"></div>
+          <div class="user__text">
+            <div id="user-name" class="user__name"></div>
+            <div id="user-backend" class="user__sub"></div>
+          </div>
+          <button class="icon-btn" id="sign-out" title="Sign out" aria-label="Sign out">
+            <svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn" id="expand" title="Show sidebar" aria-label="Show sidebar">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+        </button>
+        <div class="topbar__title" id="chat-title"></div>
+        <div class="topbar__right">
+          <span id="score-badge" class="badge" hidden></span>
+          <button class="icon-btn" id="export" title="Download transcript (markdown)" aria-label="Download transcript" hidden>
+            <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- New review -->
+      <section class="welcome" id="welcome" hidden>
+        <div class="welcome__inner">
+          <h2>New candidate review</h2>
+          <p class="muted">Five experts assess the candidate, argue adversarially until they agree on
+            the conclusions and the reasoning, and the board's P1/P2/P3 become a calibrated risk
+            score. A full review takes 10–30 minutes; you can leave and come back.</p>
+          <form id="new-form" class="card form">
+            <label>SMILES
+              <input name="smiles" autocomplete="off" spellcheck="false" placeholder="CN1C2=C(C=CC(=C2)…">
+            </label>
+            <div class="row">
+              <label>Target <input name="target" autocomplete="off" placeholder="e.g. DPP1 inhibitor"></label>
+              <label>Indication <input name="indication" autocomplete="off" placeholder="e.g. COPD"></label>
+            </div>
+            <label><span>Auxiliary information <span class="muted">(optional)</span></span>
+              <textarea name="auxiliary" rows="3" placeholder="Assay data, prior results, planned dose, competitors…"></textarea>
+            </label>
+            <details class="advanced">
+              <summary>Board and settings</summary>
+              <div class="members" id="member-picks"></div>
+              <div class="row">
+                <label>Thinking effort
+                  <select name="effort" id="effort"></select>
+                </label>
+                <label class="check"><input type="checkbox" name="blind"> <span>Blind mode
+                  <span class="muted">· no tools, identity ban kept (benchmarking)</span></span></label>
+              </div>
+            </details>
+            <div class="form__actions">
+              <button type="button" class="btn" id="start-empty">Ask the board without a candidate</button>
+              <button type="submit" class="btn btn--primary">Start review</button>
+            </div>
+            <p class="error" id="new-error" role="alert"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- A chat -->
+      <section class="thread" id="thread" hidden>
+        <div class="messages" id="messages"></div>
+      </section>
+
+      <footer class="composer-wrap" id="composer-wrap" hidden>
+        <div class="live" id="live" hidden>
+          <span class="spinner"></span>
+          <span id="live-text"></span>
+          <span id="live-activity" class="muted"></span>
+        </div>
+        <div class="mention" id="mention" hidden></div>
+        <form class="composer" id="composer">
+          <textarea id="input" rows="1" placeholder="Ask the board…  (@expert, @all, /consensus, /discuss)"></textarea>
+          <button type="button" class="send stop" id="stop" title="Stop" aria-label="Stop" hidden>
+            <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+          </button>
+          <button type="submit" class="send" id="send" title="Send" aria-label="Send">
+            <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          </button>
+        </form>
+        <div class="hints">
+          <button type="button" data-insert="@all ">@all</button>
+          <button type="button" data-insert="/consensus ">/consensus</button>
+          <button type="button" data-insert="/discuss ">/discuss</button>
+          <span class="muted">A plain question goes to the Overseer, who answers from the board's record.</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Folder & notes -->
+  <dialog id="files-dialog" class="dialog">
+    <form method="dialog" class="dialog__head">
+      <h3>Your folder <span class="muted" id="folder-name"></span></h3>
+      <button class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </form>
+    <p class="muted">The experts can read (never change) these files and cite them. Notes in
+      SAISHO.md are given to every expert at the start of a chat.</p>
+    <div class="files" id="files"></div>
+    <label class="upload btn">Upload files<input type="file" id="upload" multiple hidden></label>
+    <h4>Notes for the experts (SAISHO.md)</h4>
+    <textarea id="notes" rows="8" placeholder="Context every expert should know: the programme, what the files are, naming conventions…"></textarea>
+    <div class="form__actions"><span class="muted" id="notes-state"></span>
+      <button class="btn btn--primary" id="save-notes" type="button">Save notes</button></div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

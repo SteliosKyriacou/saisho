@@ -280,7 +280,9 @@
       smiles: f.smiles.value.trim(), target: f.target.value.trim(),
       indication: f.indication.value.trim(), auxiliary: f.auxiliary.value.trim(),
     });
-    if (!body.smiles) { $('#new-error').textContent = 'Enter a SMILES, or ask the board without a candidate.'; return; }
+    if (!body.smiles && !(body.target && body.indication)) {
+      $('#new-error').textContent = 'Enter a SMILES, or at least a target and an indication.'; return;
+    }
     if (body.members.length < 2) { $('#new-error').textContent = 'A review needs at least two experts.'; return; }
     await createChat(body);
     f.reset();
@@ -336,11 +338,11 @@
       state.lastSeq = ev.seq;
     }
     if ('pending_reconvene' in data) state.pending = data.pending_reconvene;
-    updateReconveneCards();
     if (data.score) setBadge(data.score);
     if (data.title) $('#chat-title').textContent = data.title;
     const wasRunning = state.running;
     state.running = data.running;
+    updateReconveneCards();     // after state.running: the card is live once the run ends
     $('#live').hidden = !data.running;
     $('#stop').hidden = !data.running;
     $('#send').hidden = data.running;
@@ -496,9 +498,9 @@
 
   function updateReconveneCards() {
     for (const card of $$('.reconvene')) {
-      const live = state.pending && card.dataset.point === state.pending && !state.running;
+      const live = !!state.pending && card.dataset.point === state.pending && !state.running;
       $$('button', card).forEach(b => { b.disabled = !live; });
-      if (!live) card.querySelector('.form__actions').hidden = true;
+      card.querySelector('.form__actions').hidden = !live;
     }
   }
 

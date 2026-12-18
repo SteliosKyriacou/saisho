@@ -126,8 +126,8 @@
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     check: '<path d="m5 12 5 5 9-10"/>',
   };
-  function md(text) {
-    const html = marked.parse(text || '', { gfm: true, breaks: false });
+  function md(text, breaks) {
+    const html = marked.parse(text || '', { gfm: true, breaks: !!breaks });
     const clean = DOMPurify.sanitize(html);
     const div = el('div', { class: 'md' });
     div.innerHTML = clean;
@@ -418,6 +418,7 @@
       case 'stances': return box.append(stances(ev));
       case 'outcome': return box.append(el('div', { class: 'outcome ' + (ev.reached ? 'outcome--ok' : 'outcome--no'), text: ev.text }));
       case 'score': return box.append(scoreCard(ev));
+      case 'rationale': return box.append(rationaleCard(ev));
       case 'reconvene': return box.append(reconveneCard(ev));
     }
   }
@@ -482,7 +483,11 @@
         el('span', { class: 'stance__name', text: s.name }),
         s.stance !== 'AGREE' && s.note ? el('span', { class: 'stance__note', text: '— ' + s.note }) : null);
       box.append(row);
-      if (s.corrections) box.append(el('div', { class: 'stance__note', style: 'margin-left:62px', text: 'corrected: ' + s.corrections }));
+      if (s.corrections) {
+        const label = s.kind === 'wording' ? 'reworded: ' : 'corrected: ';
+        box.append(el('div', { class: 'stance__note', style: 'margin-left:62px',
+                               text: label + s.corrections }));
+      }
     }
     return box;
   }
@@ -491,6 +496,22 @@
     return el('div', { class: `card score score--${ev.verdict}` },
       el('div', { class: 'score__num' }, String(ev.score), el('small', { text: ev.verdict })),
       el('div', { class: 'score__text', text: ev.text }));
+  }
+
+  function rationaleCard(ev) {
+    // The drafted text is one line per phase, so keep its line breaks.
+    const card = el('div', { class: 'card rationale' },
+      el('h4', { text: "The board's agreed rationale" }),
+      md(ev.text, true));
+    if (ev.items && ev.items.length) {
+      const ul = el('ul');
+      for (const it of ev.items) ul.append(el('li', {}, el('strong', { text: it.name + ': ' }), it.note));
+      card.append(el('details', { class: 'reservations' },
+        el('summary', { text: `${ev.items.length} recorded reservation${ev.items.length === 1 ? '' : 's'}` }),
+        el('p', { class: 'muted', text: 'Raised during the final check. They change none of the board\u2019s numbers or claims, so they are recorded rather than argued further.' }),
+        ul));
+    }
+    return card;
   }
 
   function reconveneCard(ev) {

@@ -220,6 +220,12 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .score--OPTIMIZE .score__num { color: var(--amber); }
 .score--RECONSIDER .score__num { color: var(--red); }
 .score__text { font-size: 13.5px; white-space: pre-wrap; }
+.rationale { margin: 16px 0 16px 42px; padding: 16px 18px; border-color: var(--green); }
+.rationale h4 { margin: 0 0 8px; font-size: 14px; }
+.reservations { margin-top: 12px; font-size: 13px; }
+.reservations summary { cursor: pointer; color: var(--muted); }
+.reservations p { margin: 8px 0; font-size: 12.5px; }
+.reservations ul { margin: 6px 0; padding-left: 18px; }
 .reconvene { margin: 12px 0 12px 42px; padding: 14px 16px; border-color: var(--accent); }
 .reconvene p { margin: 0 0 10px; font-size: 14px; white-space: pre-wrap; }
 .reconvene .form__actions { justify-content: flex-start; }
